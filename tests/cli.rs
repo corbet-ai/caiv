@@ -55,3 +55,11 @@ fn a_bad_declaration_is_1_and_a_missing_directory_is_2() {
     assert_eq!(caiv(&["check"], &none).status.code(), Some(2));
     assert_eq!(caiv(&["list"], &none).status.code(), Some(2));
 }
+
+#[test]
+fn a_directory_without_a_vendor_file_does_not_pass() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let out = caiv(&["check", "--json"], dir.path());
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(json(&out)["ok"], false);
+}

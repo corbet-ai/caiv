@@ -53,6 +53,12 @@ struct Named<'a> {
 
 fn check(args: &Common) -> Result<(String, ExitCode)> {
     let report = match load_vendors(&args.vendors) {
+        // A mistyped path to a directory that exists must not pass.
+        Ok(vendors) if vendors.is_empty() => Report {
+            ok: false,
+            vendors: 0,
+            errors: vec![format!("no vendor file in {}", args.vendors.display())],
+        },
         Ok(vendors) => Report {
             ok: true,
             vendors: vendors.len(),

@@ -11,7 +11,7 @@ harness = "agy"
 path = "h"
 tools = true
 output = "agy-json"
-note = "Headless CLI. The harness card `agy` declares each launch: argv, brief delivery and timeout."
+note = "Headless CLI. The harness card `agy` declares the launches: argv, brief delivery and timeout."
 
 [[models]]
 id = "gemini-4-neon-xhigh"

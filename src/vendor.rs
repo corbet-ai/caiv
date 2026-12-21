@@ -301,6 +301,20 @@ impl Vendor {
                     acc.output
                 );
             }
+            if acc.timeout_secs == Some(0) {
+                bail!(
+                    "vendor {}: access {} declares timeout_secs = 0",
+                    self.name,
+                    acc.id
+                );
+            }
+            if !acc.argv.is_empty() && acc.timeout_secs.is_none() {
+                bail!(
+                    "vendor {}: access {} declares argv without timeout_secs",
+                    self.name,
+                    acc.id
+                );
+            }
             if acc.argv.is_empty() && acc.brief_via.is_some() {
                 bail!(
                     "vendor {}: access {} declares brief_via without argv",

@@ -7,7 +7,7 @@ use caiv::{AccessPath, MeterKind, Model, Vendor, expand_argv_model_and_file, loa
 
 fn minimal_vendor(title: &str) -> String {
     format!(
-        "title = {title:?}\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nargv = [\"run\", \"--model\", \"{{model}}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n"
+        "title = {title:?}\n\n[[access]]\nid = \"acc\"\npath = \"h\"\ntimeout_secs = 60\nargv = [\"run\", \"--model\", \"{{model}}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n"
     )
 }
 
@@ -82,7 +82,7 @@ fn unknown_output_fails_load() {
 #[test]
 fn brief_placeholder_in_argv_fails_load() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let body = "title = \"Bad argv\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nargv = [\"run\", \"{brief}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    let body = "title = \"Bad argv\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\ntimeout_secs = 60\nargv = [\"run\", \"{brief}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
     write_vendors(dir.path(), &[("badargv", body.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
 }
@@ -132,16 +132,16 @@ fn empty_floor_kind_fails_validation() {
 #[test]
 fn file_arg_requires_brief_file_and_rejects_unknown_placeholder() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let missing = "title = \"Missing brief_file\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\nargv = [\"run\", \"{model}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    let missing = "title = \"Missing brief_file\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\ntimeout_secs = 60\nargv = [\"run\", \"{model}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
     write_vendors(dir.path(), &[("missing", missing.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
 
-    let unknown = "title = \"Unknown placeholder\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nargv = [\"run\", \"{unknown_var}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    let unknown = "title = \"Unknown placeholder\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\ntimeout_secs = 60\nargv = [\"run\", \"{unknown_var}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
     write_vendors(dir.path(), &[("unknown", unknown.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
 
     let ok_dir = tempfile::tempdir().expect("tempdir");
-    let valid = "title = \"File arg\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\nargv = [\"run\", \"{model}\", \"{brief_file}\", \"{workdir}\", \"{timeout_s}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    let valid = "title = \"File arg\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\ntimeout_secs = 60\nargv = [\"run\", \"{model}\", \"{brief_file}\", \"{workdir}\", \"{timeout_s}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
     write_vendors(ok_dir.path(), &[("valid", valid.to_string())]);
     assert_eq!(load_vendors(ok_dir.path()).expect("valid load").len(), 1);
 }
@@ -214,4 +214,19 @@ fn brief_via_without_argv_fails_load() {
     let body = "title = \"Card owns it\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"stdin\"\n";
     write_vendors(dir.path(), &[("twice", body.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
+}
+
+#[test]
+fn a_launch_without_a_limit_or_with_none_at_all_fails_load() {
+    let head = "title = \"t\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\n";
+    for (access, ok) in [
+        ("argv = [\"run\"]\n", false),
+        ("argv = [\"run\"]\ntimeout_secs = 0\n", false),
+        ("timeout_secs = 0\n", false),
+        ("argv = [\"run\"]\ntimeout_secs = 1\n", true),
+    ] {
+        let dir = tempfile::tempdir().expect("temp dir");
+        write_vendors(dir.path(), &[("v", format!("{head}{access}"))]);
+        assert_eq!(load_vendors(dir.path()).is_ok(), ok, "{access}");
+    }
 }
