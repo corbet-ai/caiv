@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use caiv::{Model, Vendor, expand_argv_model_and_file, load_vendors};
+use caiv::{AccessPath, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors};
 
 fn minimal_vendor(title: &str) -> String {
     format!(
@@ -127,4 +127,64 @@ fn empty_floor_kind_fails_validation() {
     let body = "title = \"Empty floor kind\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\n\n[[access.floors]]\nkind = \"\"\nmeter = \"week\"\nmin_percent = 10.0\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
     write_vendors(dir.path(), &[("emptyfloor", body.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
+}
+
+#[test]
+fn file_arg_requires_brief_file_and_rejects_unknown_placeholder() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let missing = "title = \"Missing brief_file\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\nargv = [\"run\", \"{model}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    write_vendors(dir.path(), &[("missing", missing.to_string())]);
+    assert!(load_vendors(dir.path()).is_err());
+
+    let unknown = "title = \"Unknown placeholder\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nargv = [\"run\", \"{unknown_var}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    write_vendors(dir.path(), &[("unknown", unknown.to_string())]);
+    assert!(load_vendors(dir.path()).is_err());
+
+    let ok_dir = tempfile::tempdir().expect("tempdir");
+    let valid = "title = \"File arg\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\nargv = [\"run\", \"{model}\", \"{brief_file}\", \"{workdir}\", \"{timeout_s}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
+    write_vendors(ok_dir.path(), &[("valid", valid.to_string())]);
+    assert_eq!(load_vendors(ok_dir.path()).expect("valid load").len(), 1);
+}
+
+#[test]
+fn model_floor_validation_and_non_toml_ignored() {
+    for (stem, kind, pct) in [("neg", "*", -1.0_f64), ("empty", "  ", 25.0_f64)] {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let body = format!(
+            "title = \"Bad model floor\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n\n[[models.floors]]\nkind = {kind:?}\nmeter = \"five-hour\"\nmin_percent = {pct}\n"
+        );
+        write_vendors(dir.path(), &[(stem, body)]);
+        assert!(load_vendors(dir.path()).is_err());
+    }
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    write_vendors(dir.path(), &[("good", minimal_vendor("Good"))]);
+    std::fs::write(dir.path().join("README.txt"), "ignored").expect("write txt");
+    let loaded = load_vendors(dir.path()).expect("load ignores non-toml");
+    assert_eq!(loaded.len(), 1);
+    assert!(loaded.contains_key("good"));
+}
+
+#[test]
+fn meter_kind_and_access_path_wire_forms() {
+    #[derive(serde::Deserialize)]
+    struct Wrap {
+        meter: MeterKind,
+        path: AccessPath,
+    }
+    for (raw, expected_meter) in [
+        ("weekly", MeterKind::Week),
+        ("5h", MeterKind::FiveHour),
+        ("five_hour", MeterKind::FiveHour),
+        ("five-hour-window", MeterKind::FiveHour),
+        ("daily", MeterKind::Day),
+        ("session", MeterKind::Session),
+    ] {
+        let parsed: Wrap =
+            toml::from_str(&format!("meter = {raw:?}\npath = \"g\"\n")).expect("parse meter alias");
+        assert_eq!(parsed.meter, expected_meter);
+        assert_eq!(parsed.path, AccessPath::G);
+        assert_eq!(parsed.path.to_string(), "g");
+    }
+    assert_eq!(MeterKind::FiveHour.to_string(), "five-hour");
 }
