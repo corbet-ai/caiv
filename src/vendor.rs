@@ -1,0 +1,364 @@
+//! Vendor declarations: access methods, models, and meter floors strict-loaded from
+//! `v/<vendor>.toml` files, with argv-template rules and the vendor half of validation.
+
+use std::collections::{BTreeMap, HashSet};
+use std::fmt;
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+
+use crate::meter::MeterKind;
+
+/// Access path letter from the signed `corbet-ai` table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AccessPath {
+    /// Path `g`.
+    G,
+    /// Path `h`.
+    H,
+    /// Path `j`.
+    J,
+    /// Path `r`.
+    R,
+}
+
+impl AccessPath {
+    /// The lowercase wire name of this access path.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AccessPath::G => "g",
+            AccessPath::H => "h",
+            AccessPath::J => "j",
+            AccessPath::R => "r",
+        }
+    }
+}
+
+impl fmt::Display for AccessPath {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// How the brief is passed to a subprocess (never in argv).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum BriefVia {
+    /// The brief is passed on stdin.
+    #[default]
+    Stdin,
+    /// The brief is passed as a file argument (`{brief_file}`).
+    FileArg,
+}
+
+/// Harness stdout format (stored as string to avoid a dependency cycle with `cai-h`).
+fn default_output() -> String {
+    "text".into()
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_timeout() -> u64 {
+    1800
+}
+
+/// Minimum remaining percent on a meter required before an offer serves orders of `kind`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OfferFloor {
+    /// Order kind (e.g. `"planning"`) or `"*"` for all kinds.
+    pub kind: String,
+    /// The meter this floor applies to.
+    pub meter: MeterKind,
+    /// Minimum remaining percent required on that meter.
+    pub min_percent: f64,
+}
+
+/// One access method offered by a vendor (`v/<vendor>.toml`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Access {
+    /// Access method id, unique within the vendor.
+    pub id: String,
+    /// Harness card id (`h/cards/<id>.toml`) that launches this access; defaults to the binary.
+    #[serde(default)]
+    pub harness: String,
+    /// Signed-table access path letter for this method.
+    pub path: AccessPath,
+    /// Whether this access may use tools.
+    #[serde(default = "default_true")]
+    pub tools: bool,
+    /// Harness stdout format (`text`, `claude-json`, or `agy-json`).
+    #[serde(default = "default_output")]
+    pub output: String,
+    /// Timeout in seconds for a run through this access.
+    #[serde(default = "default_timeout")]
+    pub timeout_secs: u64,
+    /// Command template; `{model}` and `{brief_file}` are the only placeholders.
+    #[serde(default)]
+    pub argv: Vec<String>,
+    /// How the brief reaches the subprocess (never in argv).
+    #[serde(default)]
+    pub brief_via: BriefVia,
+    /// Endpoint for non-CLI access, if any.
+    #[serde(default)]
+    pub endpoint: String,
+    /// Free-form note on this access method.
+    #[serde(default)]
+    pub note: String,
+    /// Parallel lanes for offers through this access (declared per offer on the vendor);
+    /// 0 = fall back to the model/account lane declaration, then unlimited.
+    #[serde(default)]
+    pub lanes: u32,
+    /// Review-only access (Astra): never for builds, only reviewer orders. Pure data.
+    #[serde(default)]
+    pub review_only: bool,
+    /// Declared cooldown in seconds when a quota refusal reports no reset time.
+    #[serde(default)]
+    pub retry_after_secs: Option<u64>,
+    /// Meter floors required before this access serves matching order kinds.
+    #[serde(default)]
+    pub floors: Vec<OfferFloor>,
+}
+
+/// One model offered by a vendor (`v/<vendor>.toml`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Model {
+    /// Model id, unique within the vendor.
+    pub id: String,
+    /// Human-readable label; defaults to the id when empty.
+    #[serde(default)]
+    pub label: String,
+    /// Maker of this model (or `routed`/`pool`/`unknown` when opaque).
+    pub maker: String,
+    /// When a routed pool cannot guarantee one maker, declare `["any"]` (or explicit candidates).
+    #[serde(default)]
+    pub possible_makers: Vec<String>,
+    /// Declared context window in tokens, if known.
+    #[serde(default)]
+    pub context_tokens: Option<u64>,
+    /// Access method ids that can serve this model.
+    #[serde(default)]
+    pub access: Vec<String>,
+    /// Parallel lanes for offers of this model (declared per offer on the vendor).
+    #[serde(default)]
+    pub lanes: u32,
+    /// Quota group this model draws against, if any.
+    #[serde(default)]
+    pub quota_group: Option<String>,
+    /// Declared input price per million tokens, if any.
+    #[serde(default)]
+    pub price_input_per_mtok: Option<f64>,
+    /// Declared output price per million tokens, if any.
+    #[serde(default)]
+    pub price_output_per_mtok: Option<f64>,
+    /// Free-form note on this model.
+    #[serde(default)]
+    pub note: String,
+    /// Declared cooldown in seconds when a quota refusal reports no reset time.
+    #[serde(default)]
+    pub retry_after_secs: Option<u64>,
+    /// Meter floors required before this model serves matching order kinds.
+    #[serde(default)]
+    pub floors: Vec<OfferFloor>,
+}
+
+impl Model {
+    /// True when this model is routed/opaque and cannot prove a specific maker exclusion.
+    pub fn is_routed_maker(&self) -> bool {
+        matches!(
+            self.maker.to_ascii_lowercase().as_str(),
+            "routed" | "pool" | "unknown"
+        ) || self
+            .possible_makers
+            .iter()
+            .any(|m| m.eq_ignore_ascii_case("any") || m.eq_ignore_ascii_case("unknown"))
+    }
+}
+
+/// Vendor declaration (`v/<vendor>.toml`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Vendor {
+    /// Vendor name; set from the file stem by the loader, never from the file body.
+    #[serde(skip)]
+    pub name: String,
+    /// Human-readable vendor title.
+    pub title: String,
+    /// Free-form notes on this vendor.
+    #[serde(default)]
+    pub notes: String,
+    /// Access methods offered by this vendor.
+    #[serde(default)]
+    pub access: Vec<Access>,
+    /// Models offered by this vendor.
+    #[serde(default)]
+    pub models: Vec<Model>,
+}
+
+/// Validate `argv` templates: `{brief}` is strictly forbidden (never put a brief in argv). Only
+/// `{model}` and `{brief_file}` are allowed.
+pub fn validate_argv_template(argv: &[String], brief_via: BriefVia, ctx: &str) -> Result<()> {
+    let mut has_brief_file = false;
+    for arg in argv {
+        let mut rest = arg.as_str();
+        while let Some(i) = rest.find('{') {
+            let after = &rest[i + 1..];
+            let Some(j) = after.find('}') else { break };
+            let name = &after[..j];
+            let word =
+                !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            if word {
+                if name == "brief" {
+                    bail!(
+                        "{ctx}: forbidden placeholder {{brief}} in argv; pass brief via stdin or {{brief_file}}"
+                    );
+                }
+                if name == "brief_file" {
+                    has_brief_file = true;
+                } else if !matches!(name, "model" | "workdir" | "timeout_s") {
+                    bail!("{ctx}: unknown placeholder {{{name}}} in {arg:?}");
+                }
+            }
+            rest = &after[j + 1..];
+        }
+    }
+    if brief_via == BriefVia::FileArg && !has_brief_file {
+        bail!("{ctx}: brief_via = \"file-arg\" requires {{brief_file}} in argv");
+    }
+    Ok(())
+}
+
+/// Single-pass expansion of `{model}` and `{brief_file}` (never brief contents).
+pub fn expand_argv_model_and_file(
+    argv: &[String],
+    model: &str,
+    brief_file: Option<&str>,
+) -> Result<Vec<String>> {
+    let mut out = Vec::with_capacity(argv.len());
+    for arg in argv {
+        let mut buf = String::with_capacity(arg.len());
+        let mut rest = arg.as_str();
+        while let Some(i) = rest.find('{') {
+            buf.push_str(&rest[..i]);
+            let after = &rest[i + 1..];
+            if let Some(m) = after.strip_prefix("model}") {
+                buf.push_str(model);
+                rest = m;
+            } else if let Some(bf) = after.strip_prefix("brief_file}") {
+                match brief_file {
+                    Some(path) => buf.push_str(path),
+                    None => buf.push_str("{brief_file}"),
+                }
+                rest = bf;
+            } else if after.starts_with("brief}") {
+                bail!("forbidden placeholder {{brief}} in argv");
+            } else {
+                buf.push('{');
+                rest = after;
+            }
+        }
+        buf.push_str(rest);
+        out.push(buf);
+    }
+    Ok(out)
+}
+
+impl Vendor {
+    /// Validate one vendor declaration on its own: unique access ids, known `output` values,
+    /// argv-template rules, unique model ids, model-to-access references, and meter floors
+    /// (non-empty kind, finite `min_percent` in `0..=100`). The floor-kind vocabulary
+    /// cross-check stays with the caller, which owns the kind vocabulary.
+    pub fn validate(&self) -> Result<()> {
+        let validate_floor = |kind: &str, min_percent: f64, ctx: &str| -> Result<()> {
+            if kind.trim().is_empty() {
+                bail!("{ctx}: floor kind must not be empty");
+            }
+            if !min_percent.is_finite() || !(0.0..=100.0).contains(&min_percent) {
+                bail!("{ctx}: floor min_percent {min_percent} must be finite in 0..=100");
+            }
+            Ok(())
+        };
+
+        let mut access_ids = HashSet::new();
+        for acc in &self.access {
+            if !access_ids.insert(acc.id.as_str()) {
+                bail!("vendor {}: duplicate access id {:?}", self.name, acc.id);
+            }
+            if !matches!(acc.output.as_str(), "text" | "claude-json" | "agy-json") {
+                bail!(
+                    "vendor {}: access {} has unknown output {:?}",
+                    self.name,
+                    acc.id,
+                    acc.output
+                );
+            }
+            if !acc.argv.is_empty() {
+                validate_argv_template(
+                    &acc.argv,
+                    acc.brief_via,
+                    &format!("vendor {} access {}", self.name, acc.id),
+                )?;
+            }
+            for f in &acc.floors {
+                validate_floor(
+                    &f.kind,
+                    f.min_percent,
+                    &format!("vendor {} access {}", self.name, acc.id),
+                )?;
+            }
+        }
+        let mut model_ids = HashSet::new();
+        for m in &self.models {
+            if !model_ids.insert(m.id.as_str()) {
+                bail!("vendor {}: duplicate model id {:?}", self.name, m.id);
+            }
+            for aid in &m.access {
+                if !access_ids.contains(aid.as_str()) {
+                    bail!(
+                        "vendor {}: model {} references unknown access {:?}",
+                        self.name,
+                        m.id,
+                        aid
+                    );
+                }
+            }
+            for f in &m.floors {
+                validate_floor(
+                    &f.kind,
+                    f.min_percent,
+                    &format!("vendor {} model {}", self.name, m.id),
+                )?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Load every vendor declaration in `dir`, keyed by file stem, validating each before insert.
+pub fn load_vendors(dir: &Path) -> Result<BTreeMap<String, Vendor>> {
+    let mut out = BTreeMap::new();
+    for entry in std::fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
+        let path = entry?.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("toml") {
+            continue;
+        }
+        let name = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .context("vendor file stem")?
+            .to_owned();
+        let text = std::fs::read_to_string(&path)?;
+        let mut v: Vendor =
+            toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+        v.name = name.clone();
+        v.validate()?;
+        out.insert(name, v);
+    }
+    Ok(out)
+}

@@ -1,0 +1,32 @@
+[package]
+name = "caiv"
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+repository = "https://forge.corbet.ch/corbet-ai/caiv.git"
+description = "Vendors of the cai family: the vendor declarations (access methods and models), their strict loader and argv-template rules"
+include = ["src/**", "tests/**", "vendors/**", "README.md", "LICENSE", "LICENSES/**", "REUSE.toml", "Cargo.toml"]
+
+[lib]
+name = "caiv"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "deny"
+print_stderr = "deny"

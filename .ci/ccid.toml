@@ -1,0 +1,22 @@
+schema = 1
+project = "caiv"
+
+[render]
+render_schema = 3
+
+# The one job below gives the verdict of every commit (schema 3 runs only verdict jobs per commit; a workflow holds verdict jobs only).
+[verdict]
+jobs = ["verify"]
+
+# Formatting, Clippy with warnings denied, and the tests. The crate parses and validates vendor
+# declarations with no I/O beyond reading the declaration files the caller names, so the checks
+# need nothing but the Rust toolchain.
+[checks.test]
+kind = "cargo"
+
+[jobs.verify]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["test"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]

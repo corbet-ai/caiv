@@ -1,0 +1,21 @@
+# caiv
+
+<!-- ccid:security:begin (rendered by ccid render; do not edit by hand) -->
+**Security and dependencies:** watched by Renovate (with OSV vulnerability alerts); an update is merged only when its tests pass. See the [security policy](SECURITY.md).
+<!-- ccid:security:end -->
+
+`caiv` is the letter `v` (Vendors) of the `cai` family: the vendor declarations of
+that family, their strict loader, and the argv-template rules.
+
+A vendor declaration (`v/<vendor>.toml`; the file stem is the vendor name) holds
+`[[access]]` methods — how a tool reaches the vendor, with harness, path letter,
+output format, argv template, and meter floors — and `[[models]]` — the models the
+vendor serves, with maker, context size, supported access methods, pricing, and
+floors. This crate parses and validates those declarations and knows nothing of
+accounts, profiles, or offers: kind and tier are requested by tools, never a model
+name, and live outside this crate.
+
+## Releases
+
+No release is declared yet; the release declaration lands in a later slice, after
+which releases are cut on demand through `cidr` as a forge-only library release.
