@@ -26,10 +26,13 @@ fn shipped() -> &'static Path {
 fn the_shipped_vendors_check_and_list() {
     let out = caiv(&["check", "--json"], shipped());
     assert!(out.status.success());
+    let report = json(&out);
     assert_eq!(
-        json(&out),
-        serde_json::json!({"ok": true, "vendors": 9, "errors": []})
+        (&report["ok"], &report["vendors"], &report["errors"]),
+        (&true.into(), &9.into(), &serde_json::json!([]))
     );
+    // Nothing shipped is dated yet, and that is no error.
+    assert!(!report["notices"].as_array().expect("notices").is_empty());
 
     let listed = json(&caiv(&["list", "--json"], shipped()));
     let names: Vec<&str> = listed

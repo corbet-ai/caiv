@@ -13,6 +13,13 @@ One TOML file per vendor. The file stem is the vendor name (the key returned by
 These files are data consumed by `caiv::load_vendors`. After the `cai-m` switch
 (slice 04), `cai-m` reads them from the published `caiv` release.
 
+## Dates and sources
+
+Prices, limits, reset times and model lists age. A file, an access or a model says
+when and where they were read: `as_of = "YYYY-MM-DD"` and `source` (an address or a
+command). An entry without its own takes the file's. `caiv check` names what has
+neither as a notice, not an error. Nothing is dated that was not read there.
+
 ## Notes
 
 - `anthropic.toml` access `claude-notebook-ssh` carries a placeholder host name

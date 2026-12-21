@@ -123,6 +123,12 @@ pub struct Access {
     /// Meter floors required before this access serves matching order kinds.
     #[serde(default)]
     pub floors: Vec<OfferFloor>,
+    /// Day the facts here were read, `YYYY-MM-DD`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    /// Where they were read: an address or a command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 /// One model offered by a vendor (`v/<vendor>.toml`).
@@ -166,6 +172,12 @@ pub struct Model {
     /// Meter floors required before this model serves matching order kinds.
     #[serde(default)]
     pub floors: Vec<OfferFloor>,
+    /// Day the facts here were read, `YYYY-MM-DD`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    /// Where they were read: an address or a command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 impl Model {
@@ -199,6 +211,12 @@ pub struct Vendor {
     /// Models offered by this vendor.
     #[serde(default)]
     pub models: Vec<Model>,
+    /// Day this file's facts were read, `YYYY-MM-DD`, for every entry that names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    /// Where they were read, for every entry that names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 /// Validate `argv` templates: `{brief}` is strictly forbidden (never put a brief in argv). Only
@@ -269,7 +287,47 @@ pub fn expand_argv_model_and_file(
     Ok(out)
 }
 
+/// Whether `text` is a calendar day written `YYYY-MM-DD`.
+fn is_day(text: &str) -> bool {
+    text.len() == 10
+        && text
+            .parse::<toml::value::Datetime>()
+            .is_ok_and(|d| d.date.is_some() && d.time.is_none())
+}
+
 impl Vendor {
+    /// What ages and is not dated: the prices, context sizes and reset times of this file
+    /// that carry no `as_of` and `source`, their own or the file's. A notice, no error.
+    pub fn undated(&self) -> usize {
+        let file = (self.as_of.is_some(), self.source.is_some());
+        let dated = |as_of: &Option<String>, source: &Option<String>| {
+            (as_of.is_some() || file.0) && (source.is_some() || file.1)
+        };
+        let access: usize = self
+            .access
+            .iter()
+            .filter(|a| !dated(&a.as_of, &a.source))
+            .map(|a| usize::from(a.retry_after_secs.is_some()))
+            .sum();
+        let models: usize = self
+            .models
+            .iter()
+            .filter(|m| !dated(&m.as_of, &m.source))
+            .map(|m| {
+                [
+                    m.context_tokens.is_some(),
+                    m.price_input_per_mtok.is_some(),
+                    m.price_output_per_mtok.is_some(),
+                    m.retry_after_secs.is_some(),
+                ]
+                .into_iter()
+                .filter(|&declared| declared)
+                .count()
+            })
+            .sum();
+        access + models
+    }
+
     /// Validate one vendor declaration on its own: unique access ids, known `output` values,
     /// argv-template rules, unique model ids, model-to-access references, and meter floors
     /// (non-empty kind, finite `min_percent` in `0..=100`). The floor-kind vocabulary
@@ -284,6 +342,16 @@ impl Vendor {
             }
             Ok(())
         };
+
+        let days = std::iter::once(&self.as_of)
+            .chain(self.access.iter().map(|a| &a.as_of))
+            .chain(self.models.iter().map(|m| &m.as_of));
+        if let Some(day) = days.flatten().find(|day| !is_day(day)) {
+            bail!(
+                "vendor {}: as_of {day:?} is not a day, YYYY-MM-DD",
+                self.name
+            );
+        }
 
         let mut access_ids = HashSet::new();
         for acc in &self.access {

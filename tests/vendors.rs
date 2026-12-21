@@ -230,3 +230,32 @@ fn a_launch_without_a_limit_or_with_none_at_all_fails_load() {
         assert_eq!(load_vendors(dir.path()).is_ok(), ok, "{access}");
     }
 }
+
+#[test]
+fn a_price_or_limit_is_dated_by_its_entry_or_its_file() {
+    let body = |file: &str, model: &str| {
+        format!(
+            "title = \"t\"\n{file}\n[[models]]\nid = \"m\"\nmaker = \"x\"\ncontext_tokens = 1\nprice_input_per_mtok = 1.0\n{model}"
+        )
+    };
+    let dated = "as_of = \"2026-12-22\"\nsource = \"https://example.invalid/prices\"\n";
+    for (file, model, undated) in [
+        ("", "", 2),
+        (dated, "", 0),
+        ("", dated, 0),
+        ("", "as_of = \"2026-12-22\"\n", 2),
+    ] {
+        let dir = tempfile::tempdir().expect("temp dir");
+        write_vendors(dir.path(), &[("v", body(file, model))]);
+        let vendors = load_vendors(dir.path()).expect("loads");
+        assert_eq!(vendors["v"].undated(), undated, "{file}{model}");
+    }
+    for bad in ["22.12.2026", "2026-13-01", "2026-12-22T10:00:00Z"] {
+        let dir = tempfile::tempdir().expect("temp dir");
+        write_vendors(
+            dir.path(),
+            &[("v", body(&format!("as_of = \"{bad}\"\n"), ""))],
+        );
+        assert!(load_vendors(dir.path()).is_err(), "{bad}");
+    }
+}

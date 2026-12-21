@@ -42,6 +42,8 @@ struct Report {
     ok: bool,
     vendors: usize,
     errors: Vec<String>,
+    /// Prices and limits nobody has dated: no error.
+    notices: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -58,19 +60,37 @@ fn check(args: &Common) -> Result<(String, ExitCode)> {
             ok: false,
             vendors: 0,
             errors: vec![format!("no vendor file in {}", args.vendors.display())],
+            notices: Vec::new(),
         },
         Ok(vendors) => Report {
             ok: true,
             vendors: vendors.len(),
             errors: Vec::new(),
+            notices: vendors
+                .iter()
+                .filter(|(_, v)| v.undated() > 0)
+                .map(|(name, v)| {
+                    format!(
+                        "vendor {name}: {} price or limit facts without as_of and source",
+                        v.undated()
+                    )
+                })
+                .collect(),
         },
         Err(e) if is_file_error(&e) => return Err(e),
         Err(e) => Report {
             ok: false,
             vendors: 0,
             errors: vec![format!("{e:#}")],
+            notices: Vec::new(),
         },
     };
+    if !args.json {
+        for notice in &report.notices {
+            // Nothing is left to tell if stderr is gone.
+            let _ = writeln!(std::io::stderr(), "notice: {notice}");
+        }
+    }
     let out = if args.json {
         serde_json::to_string(&report).context("encode report")?
     } else if report.ok {
