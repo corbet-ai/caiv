@@ -1,0 +1,64 @@
+title = "Anthropic Claude Code"
+notes = """
+Direct Anthropic Claude access via the official `claude` CLI. Multiple subscription accounts may
+reference this vendor. Briefs are passed on stdin with `-p`."""
+
+[[access]]
+id = "claude-cli"
+retry_after_secs = 600
+harness = "claude"
+path = "h"
+tools = true
+output = "claude-json"
+timeout_secs = 1800
+argv = ["claude", "--model", "{model}", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Headless agent run via acceptEdits; brief is supplied on stdin."
+
+[[access]]
+id = "claude-notebook-ssh"
+lanes = 1
+harness = "claude-notebook"
+path = "h"
+tools = true
+output = "claude-json"
+timeout_secs = 1800
+argv = ["ssh", "notebook-host", "cd {workdir} && env -u CLAUDE_CONFIG_DIR claude --model {model} -p --dangerously-skip-permissions --output-format json"]
+brief_via = "stdin"
+note = "Notebook over ssh; brief on stdin, env -u CLAUDE_CONFIG_DIR so the notebook account is used. Host name supplied by the operator, never journaled."
+
+[[access]]
+id = "claude-completion"
+retry_after_secs = 600
+harness = "claude"
+path = "g"
+tools = false
+output = "claude-json"
+timeout_secs = 600
+argv = ["claude", "--model", "{model}", "--tools", "", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Plain completion with built-in tools switched off; brief is supplied on stdin."
+
+[[models]]
+id = "haiku"
+label = "Claude Haiku"
+maker = "anthropic"
+context_tokens = 200000
+access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
+quota_group = "claude"
+
+[[models]]
+id = "sonnet"
+label = "Claude Sonnet"
+maker = "anthropic"
+context_tokens = 200000
+access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
+quota_group = "claude"
+
+[[models]]
+id = "opus"
+label = "Claude Opus"
+maker = "anthropic"
+context_tokens = 200000
+access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
+quota_group = "claude"

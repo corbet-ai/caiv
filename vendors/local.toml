@@ -1,0 +1,22 @@
+title = "Local inference runtime"
+notes = """
+Local llama.cpp servers fronted by an OpenAI-compatible proxy. Endpoint and loaded model list are
+not wired on this host yet, so no argv is declared."""
+
+[[access]]
+id = "local-openai"
+harness = "claude"
+path = "r"
+tools = false
+output = "text"
+timeout_secs = 600
+endpoint = "to be declared"
+note = "OpenAI-compatible local runtime; not runnable until endpoint and model id are declared."
+
+[[models]]
+id = "local-default"
+label = "Local default model"
+maker = "local"
+context_tokens = 32768
+access = ["local-openai"]
+note = "Placeholder until loaded local model is declared."

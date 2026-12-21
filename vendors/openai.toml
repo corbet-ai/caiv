@@ -1,0 +1,24 @@
+title = "OpenAI Codex CLI"
+notes = """
+Reviews only, and only the lead runs it. The trailing `-` tells `codex exec` to read the brief from
+stdin rather than argv."""
+
+[[access]]
+id = "codex-cli"
+harness = "codex"
+path = "h"
+tools = true
+output = "text"
+timeout_secs = 1800
+argv = ["codex", "exec", "-m", "{model}", "--sandbox", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-"]
+brief_via = "stdin"
+note = "Reads prompt from stdin via trailing `-`."
+
+[[models]]
+id = "gpt-6.3-astra"
+label = "GPT-6.3 Astra"
+maker = "openai"
+context_tokens = 200000
+access = ["codex-cli"]
+quota_group = "codex"
+note = "Reviews only; lead only."

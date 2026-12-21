@@ -1,0 +1,32 @@
+title = "OpenCode Go"
+notes = """
+Anthropic-compatible endpoint driven by the `claude-go` launcher (the launcher fetches its own key
+and never prints it). Briefs are passed on stdin."""
+
+[[access]]
+id = "claude-go"
+lanes = 4
+retry_after_secs = 300
+harness = "claude-go"
+path = "h"
+tools = true
+output = "claude-json"
+timeout_secs = 1800
+argv = ["claude-go", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Launcher must be on PATH or CAI_PATH."
+
+[[models]]
+id = "deepseek-v4.1-flash"
+label = "DeepSeek V4.1 Flash"
+maker = "deepseek"
+context_tokens = 128000
+access = ["claude-go"]
+note = "Launcher default."
+
+[[models]]
+id = "muse-ember-1.1"
+label = "Muse Ember 1.1"
+maker = "muse"
+context_tokens = 128000
+access = ["claude-go"]

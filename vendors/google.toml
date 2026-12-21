@@ -1,0 +1,260 @@
+title = "Google Antigravity CLI"
+notes = """
+Models offered through the Google plan via `agy`. Gemini models and Claude models offered on the
+same plan have distinct makers and distinct quota groups (`gemini` vs `claude-and-gpt`). The CLI
+accepts prompts on stdin with `-p` (never passed in argv)."""
+
+[[access]]
+id = "agy-cli"
+lanes = 4
+retry_after_secs = 600
+harness = "agy"
+path = "h"
+tools = true
+output = "agy-json"
+timeout_secs = 1800
+argv = ["agy", "--model", "{model}", "--mode", "accept-edits", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Headless CLI; brief is supplied on stdin so it never enters argv."
+
+[[models]]
+id = "gemini-4-neon-xhigh"
+label = "Gemini Neon (XHigh)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-4-neon-high"
+label = "Gemini Neon (High)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-4-neon-medium"
+label = "Gemini Neon (Medium)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-4-neon-low"
+label = "Gemini Neon (Low)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-4-carbon-high"
+label = "Gemini Carbon (High)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-carbon-medium"
+label = "Gemini Carbon (Medium)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-carbon-low"
+label = "Gemini Carbon (Low)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-helium-xhigh"
+label = "Gemini Helium (XHigh)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-helium-high"
+label = "Gemini Helium (High)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-helium-medium"
+label = "Gemini Helium (Medium)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-helium-low"
+label = "Gemini Helium (Low)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-hydrogen-xhigh"
+label = "Gemini Hydrogen (XHigh)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-hydrogen-high"
+label = "Gemini Hydrogen (High)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-hydrogen-medium"
+label = "Gemini Hydrogen (Medium)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-4-hydrogen-low"
+label = "Gemini Hydrogen (Low)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+
+[[models]]
+id = "gemini-pro-orchestrator-neon"
+label = "Orchestrator (Neon)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+note = "An orchestrator, not a single model."
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-pro-orchestrator"
+label = "Orchestrator (Carbon)"
+maker = "google"
+context_tokens = 1000000
+access = ["agy-cli"]
+quota_group = "gemini"
+note = "An orchestrator, not a single model."
+
+[[models]]
+id = "claude-sonnet-5-5-low"
+label = "Claude Sonnet 5.5 (Low)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."
+
+[[models]]
+id = "claude-sonnet-5-5-medium"
+label = "Claude Sonnet 5.5 (Medium)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."
+
+[[models]]
+id = "claude-sonnet-5-5-high"
+label = "Claude Sonnet 5.5 (High)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."
+
+[[models]]
+id = "claude-opus-5-5-low"
+label = "Claude Opus 5.5 (Low)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."
+
+[[models]]
+id = "claude-opus-5-5-medium"
+label = "Claude Opus 5.5 (Medium)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."
+
+[[models]]
+id = "claude-opus-5-5-high"
+label = "Claude Opus 5.5 (High)"
+maker = "anthropic"
+context_tokens = 200000
+access = ["agy-cli"]
+quota_group = "claude-and-gpt"
+note = "Included in the Google plan; counted against the Claude and GPT models meter."

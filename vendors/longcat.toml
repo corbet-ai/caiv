@@ -1,0 +1,23 @@
+title = "LongCat free tier"
+notes = """
+Direct Anthropic-compatible endpoint through `claude-free --provider longcat`."""
+
+[[access]]
+id = "claude-free-longcat"
+retry_after_secs = 3600
+harness = "claude-free"
+path = "h"
+tools = true
+output = "claude-json"
+timeout_secs = 900
+argv = ["claude-free", "--provider", "longcat", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Launcher must be on PATH or CAI_PATH."
+
+[[models]]
+id = "LongCat-2.5"
+label = "LongCat 2.5"
+maker = "longcat"
+context_tokens = 128000
+access = ["claude-free-longcat"]
+note = "Answered 402 usage limit reached on last check (2026-12-14)."

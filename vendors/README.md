@@ -1,0 +1,22 @@
+# Vendor declarations
+
+One TOML file per vendor. The file stem is the vendor name (the key returned by
+`caiv::load_vendors`). Each file declares:
+
+- `[[access]]` methods: how a tool reaches the vendor (harness, path letter, output
+  format, argv template, brief delivery, meter floors).
+- `[[models]]`: the models the vendor serves (maker, context size, supported access
+  methods, pricing, floors).
+
+These files are data consumed by `caiv::load_vendors`. After the `cai-m` switch
+(slice 04), `cai-m` reads them from the published `caiv` release.
+
+## Notes
+
+- `anthropic.toml` access `claude-notebook-ssh` carries a placeholder host name
+  (`notebook-host`) in its argv. The host name is operator-supplied at run time and is
+  never journaled; the access note in that file states this. The declaration is copied
+  as-is from the reference source.
+- A brief is never placed in argv. `{brief}` is forbidden; only `{brief_file}` and
+  `{model}` (plus `{workdir}` and `{timeout_s}`) are accepted by
+  `caiv::validate_argv_template`.

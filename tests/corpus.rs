@@ -1,0 +1,97 @@
+//! Corpus test: load the real bundled vendor declarations through `caiv::load_vendors`.
+
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+
+use caiv::{MeterKind, load_vendors};
+
+fn vendors_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("vendors")
+}
+
+#[test]
+fn loads_real_vendor_corpus() {
+    let dir = vendors_dir();
+    let vendors = load_vendors(&dir).expect("load bundled vendor corpus");
+
+    let names: BTreeSet<String> = vendors.keys().cloned().collect();
+    let expected: BTreeSet<String> = [
+        "anthropic",
+        "freellmapi",
+        "google-pilot",
+        "google",
+        "local",
+        "longcat",
+        "modelscope",
+        "openai",
+        "opencode-go",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    assert_eq!(
+        names, expected,
+        "vendor set must match the nine bundled files"
+    );
+
+    let total_access: usize = vendors.values().map(|v| v.access.len()).sum();
+    let total_models: usize = vendors.values().map(|v| v.models.len()).sum();
+    assert_eq!(total_access, 11, "total access count");
+    assert_eq!(total_models, 39, "total model count");
+
+    // Per-vendor spot checks that catch silent truncation.
+    let anthropic = vendors.get("anthropic").expect("anthropic present");
+    assert_eq!(anthropic.access.len(), 3, "anthropic access count");
+    assert_eq!(anthropic.models.len(), 3, "anthropic model count");
+
+    let google = vendors.get("google").expect("google present");
+    assert_eq!(google.access.len(), 1, "google access count");
+    assert_eq!(google.models.len(), 23, "google model count");
+    let google_floor_count: usize = google.models.iter().map(|m| m.floors.len()).sum();
+    assert!(
+        google_floor_count >= 1,
+        "google must declare at least one [[models.floors]] entry"
+    );
+    // Confirm a floor parses to the expected meter kind (guards wire-form drift).
+    let has_week_floor = google
+        .models
+        .iter()
+        .flat_map(|m| m.floors.iter())
+        .any(|f| f.meter == MeterKind::Week);
+    assert!(has_week_floor, "google must have a week-meter floor");
+
+    let freellmapi = vendors.get("freellmapi").expect("freellmapi present");
+    let auto = freellmapi
+        .models
+        .iter()
+        .find(|m| m.id == "auto")
+        .expect("freellmapi auto model present");
+    assert!(auto.is_routed_maker(), "freellmapi auto must be routed");
+
+    let local = vendors.get("local").expect("local present");
+    assert_eq!(local.access.len(), 1, "local access count");
+    let local_access = &local.access[0];
+    assert!(
+        local_access.argv.is_empty(),
+        "local access argv must be empty (not runnable yet)"
+    );
+    assert_eq!(
+        local_access.endpoint, "to be declared",
+        "local access endpoint placeholder must be preserved"
+    );
+
+    // Every model access reference resolves (also enforced by validate(), asserted here
+    // explicitly against the real loaded corpus).
+    for (name, vendor) in &vendors {
+        let access_ids: BTreeSet<&str> = vendor.access.iter().map(|a| a.id.as_str()).collect();
+        for model in &vendor.models {
+            for aid in &model.access {
+                assert!(
+                    access_ids.contains(aid.as_str()),
+                    "vendor {name} model {} references unknown access {aid}",
+                    model.id
+                );
+            }
+        }
+    }
+}

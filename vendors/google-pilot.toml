@@ -1,0 +1,45 @@
+title = "Google pilot through OpenCode"
+notes = """
+The Google pilot models served through `opencode run -m google-ai-plan/<model>`. The pilot draws
+on the same Gemini quota meter as the Google tool (see a/google-pilot.toml, shared pool).
+Briefs are passed as a pointer to a brief file, never their contents, in argv.
+"""
+
+[[access]]
+id = "opencode-pilot"
+lanes = 4
+retry_after_secs = 900
+harness = "opencode"
+path = "h"
+tools = true
+output = "text"
+timeout_secs = 2700
+argv = ["opencode", "run", "-m", "google-ai-plan/{model}", "--auto", "--format", "json", "Read the brief file {brief_file} and carry out the task described there."]
+brief_via = "file-arg"
+note = "Pilot through OpenCode; brief file path named in the prompt argument, contents never in argv."
+
+[[models]]
+id = "gemini-4-neon"
+label = "Gemini 4 Neon (pilot)"
+maker = "google"
+context_tokens = 1000000
+access = ["opencode-pilot"]
+quota_group = "gemini"
+
+[[models.floors]]
+kind = "planning"
+meter = "week"
+min_percent = 70.0
+
+[[models.floors]]
+kind = "planning"
+meter = "five-hour"
+min_percent = 25.0
+
+[[models]]
+id = "gemini-4-hydrogen"
+label = "Gemini 4 Hydrogen (pilot)"
+maker = "google"
+context_tokens = 1000000
+access = ["opencode-pilot"]
+quota_group = "gemini"

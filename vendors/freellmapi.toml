@@ -1,0 +1,59 @@
+title = "FreeLLMAPI pool"
+notes = """
+Spreads requests over the free tiers of many providers and keys. Because the router picks the
+upstream model dynamically, `maker = "routed"` and `possible_makers = ["any"]`: any request that
+excludes a maker excludes these offers."""
+
+[[access]]
+id = "claude-fla"
+lanes = 1
+retry_after_secs = 300
+harness = "claude-fla"
+path = "h"
+tools = true
+output = "claude-json"
+timeout_secs = 900
+argv = ["claude-fla", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
+brief_via = "stdin"
+note = "Launcher must be on PATH or CAI_PATH; brief is supplied on stdin."
+
+[[models]]
+id = "auto"
+label = "Free pool auto-router"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 128000
+access = ["claude-fla"]
+note = "The pool picks the upstream provider."
+
+[[models]]
+id = "free-router"
+label = "Free router"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 128000
+access = ["claude-fla"]
+
+[[models]]
+id = "nemotron-3-super-120b"
+label = "Nemotron 3 Super 120B"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 128000
+access = ["claude-fla"]
+
+[[models]]
+id = "north-mini-code"
+label = "North Mini Code"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 128000
+access = ["claude-fla"]
+
+[[models]]
+id = "kilo-auto"
+label = "Kilo auto"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 128000
+access = ["claude-fla"]
