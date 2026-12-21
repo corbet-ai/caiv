@@ -17,5 +17,6 @@ name, and live outside this crate.
 
 ## Releases
 
-No release is declared yet; the release declaration lands in a later slice, after
-which releases are cut on demand through `cidr` as a forge-only library release.
+Releases are declared in `.ci/release.toml` and cut on demand through `cidr`, as a
+forge-only library release `v<version>` (the crate archive `caiv-<version>.crate`,
+no external registry).
