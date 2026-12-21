@@ -1,0 +1,57 @@
+//! The `caiv` program over the shipped declarations.
+
+#![cfg(feature = "cli")]
+
+use std::path::Path;
+use std::process::{Command, Output};
+
+fn caiv(args: &[&str], dir: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_caiv"))
+        .args(args)
+        .arg("--vendors")
+        .arg(dir)
+        .output()
+        .expect("run caiv")
+}
+
+fn json(out: &Output) -> serde_json::Value {
+    serde_json::from_slice(&out.stdout).expect("json")
+}
+
+fn shipped() -> &'static Path {
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors"))
+}
+
+#[test]
+fn the_shipped_vendors_check_and_list() {
+    let out = caiv(&["check", "--json"], shipped());
+    assert!(out.status.success());
+    assert_eq!(
+        json(&out),
+        serde_json::json!({"ok": true, "vendors": 9, "errors": []})
+    );
+
+    let listed = json(&caiv(&["list", "--json"], shipped()));
+    let names: Vec<&str> = listed
+        .as_array()
+        .expect("array")
+        .iter()
+        .map(|v| v["name"].as_str().expect("name"))
+        .collect();
+    assert_eq!(names.len(), 9);
+    assert!(names.contains(&"google"));
+}
+
+#[test]
+fn a_bad_declaration_is_1_and_a_missing_directory_is_2() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    std::fs::write(dir.path().join("bad.toml"), "titel = \"x\"\n").expect("write");
+    let out = caiv(&["check", "--json"], dir.path());
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(json(&out)["ok"], false);
+    assert_eq!(caiv(&["list"], dir.path()).status.code(), Some(1));
+
+    let none = dir.path().join("none");
+    assert_eq!(caiv(&["check"], &none).status.code(), Some(2));
+    assert_eq!(caiv(&["list"], &none).status.code(), Some(2));
+}

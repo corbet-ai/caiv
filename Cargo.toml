@@ -11,13 +11,26 @@ include = ["src/**", "tests/**", "vendors/**", "README.md", "LICENSE", "LICENSES
 name = "caiv"
 path = "src/lib.rs"
 
+[features]
+# The command line of the `caiv` program. Library users set `default-features = false`.
+default = ["cli"]
+cli = ["dep:clap", "dep:serde_json"]
+
+[[bin]]
+name = "caiv"
+path = "src/bin/caiv.rs"
+required-features = ["cli"]
+
 [dependencies]
 anyhow = "1"
 caio = { version = "0.1.0", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "6cc8dce6f99901f8b93694983ed4a4d880efd0b1" }
+clap = { version = "4.6.10", features = ["derive"], optional = true }
 serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
 toml = "1"
 
 [dev-dependencies]
+serde_json = "1"
 tempfile = "3"
 
 [lints.rust]

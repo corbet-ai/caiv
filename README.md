@@ -22,6 +22,17 @@ The nine bundled vendor declarations live in `vendors/`. Load them with
 `caiv::load_vendors`; after the `cai-m` switch, `cai-m` consumes this data from the
 published `caiv` release.
 
+## Command
+
+Read-only; `default-features = false` leaves it out of a library build.
+
+```sh
+caiv check --vendors vendors [--json]
+caiv list --vendors vendors [--json]
+```
+
+Exit status `0`, `1` when a declaration is invalid, `2` on a usage or file error.
+
 ## Releases
 
 Releases are declared in `.ci/release.toml` and cut on demand through `cidr`, as a
