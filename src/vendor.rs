@@ -8,7 +8,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::meter::MeterKind;
+use caio::MeterKind;
 
 /// Access path letter from the signed `corbet-ai` table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -92,7 +92,7 @@ pub struct Access {
     /// Whether this access may use tools.
     #[serde(default = "default_true")]
     pub tools: bool,
-    /// Harness stdout format (`text`, `claude-json`, or `agy-json`).
+    /// Harness stdout format (`text`, `claude-json`, `agy-json`, or `opencode-json`).
     #[serde(default = "default_output")]
     pub output: String,
     /// Timeout in seconds for a run through this access.
@@ -290,7 +290,10 @@ impl Vendor {
             if !access_ids.insert(acc.id.as_str()) {
                 bail!("vendor {}: duplicate access id {:?}", self.name, acc.id);
             }
-            if !matches!(acc.output.as_str(), "text" | "claude-json" | "agy-json") {
+            if !matches!(
+                acc.output.as_str(),
+                "text" | "claude-json" | "agy-json" | "opencode-json"
+            ) {
                 bail!(
                     "vendor {}: access {} has unknown output {:?}",
                     self.name,

@@ -188,3 +188,11 @@ fn meter_kind_and_access_path_wire_forms() {
     }
     assert_eq!(MeterKind::FiveHour.to_string(), "five-hour");
 }
+
+/// What `opencode run --format json` prints has a name, and every name is loaded.
+#[test]
+fn opencode_json_is_a_known_output_and_the_pilot_declares_it() {
+    let shipped = load_vendors(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors")))
+        .expect("shipped vendors");
+    assert_eq!(shipped["google-pilot"].access[0].output, "opencode-json");
+}

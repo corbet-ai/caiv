@@ -14,6 +14,9 @@ vendor serves, with maker, context size, supported access methods, pricing, and
 floors. This crate parses and validates those declarations and knows nothing of
 accounts, profiles, or offers: kind and tier are requested by tools, never a model
 name, and live outside this crate.
+The meter kinds of a floor are
+[`caio`](https://git.corbet.ch/corbet-ai/caio)'s `MeterKind`, re-exported as
+`caiv::MeterKind`.
 
 The nine bundled vendor declarations live in `vendors/`. Load them with
 `caiv::load_vendors`; after the `cai-m` switch, `cai-m` consumes this data from the

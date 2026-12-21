@@ -3,7 +3,7 @@ name = "caiv"
 version = "0.1.0"
 edition = "2024"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
-repository = "https://forge.corbet.ch/corbet-ai/caiv.git"
+repository = "https://git.corbet.ch/corbet-ai/caiv.git"
 description = "Vendors of the cai family: the vendor declarations (access methods and models), their strict loader and argv-template rules"
 include = ["src/**", "tests/**", "vendors/**", "README.md", "LICENSE", "LICENSES/**", "REUSE.toml", "Cargo.toml"]
 
@@ -13,6 +13,7 @@ path = "src/lib.rs"
 
 [dependencies]
 anyhow = "1"
+caio = { version = "0.1.0", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "6cc8dce6f99901f8b93694983ed4a4d880efd0b1" }
 serde = { version = "1", features = ["derive"] }
 toml = "1"
 
