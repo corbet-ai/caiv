@@ -4,7 +4,9 @@ One TOML file per vendor. The file stem is the vendor name (the key returned by
 `caiv::load_vendors`). Each file declares:
 
 - `[[access]]` methods: how a tool reaches the vendor (harness, path letter, output
-  format, argv template, brief delivery, meter floors).
+  format, argv template, brief delivery, meter floors). One source owns a launch:
+  where the harness card (`caih`) declares the launches, as for `agy`, the access
+  here names the card and declares no argv, brief delivery or timeout.
 - `[[models]]`: the models the vendor serves (maker, context size, supported access
   methods, pricing, floors).
 

@@ -196,3 +196,22 @@ fn opencode_json_is_a_known_output_and_the_pilot_declares_it() {
         .expect("shipped vendors");
     assert_eq!(shipped["google-pilot"].access[0].output, "opencode-json");
 }
+
+/// The `agy` card declares each launch; a second copy here had already drifted from it.
+#[test]
+fn the_agy_launch_is_declared_by_its_harness_card_alone() {
+    let shipped = load_vendors(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors")))
+        .expect("shipped vendors");
+    let agy = &shipped["google"].access[0];
+    assert_eq!(agy.harness, "agy");
+    assert!(agy.argv.is_empty());
+    assert_eq!((agy.brief_via, agy.timeout_secs), (None, None));
+}
+
+#[test]
+fn brief_via_without_argv_fails_load() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let body = "title = \"Card owns it\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"stdin\"\n";
+    write_vendors(dir.path(), &[("twice", body.to_string())]);
+    assert!(load_vendors(dir.path()).is_err());
+}

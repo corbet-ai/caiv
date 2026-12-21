@@ -62,10 +62,6 @@ fn default_true() -> bool {
     true
 }
 
-fn default_timeout() -> u64 {
-    1800
-}
-
 /// Minimum remaining percent on a meter required before an offer serves orders of `kind`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -95,15 +91,19 @@ pub struct Access {
     /// Harness stdout format (`text`, `claude-json`, `agy-json`, or `opencode-json`).
     #[serde(default = "default_output")]
     pub output: String,
-    /// Timeout in seconds for a run through this access.
-    #[serde(default = "default_timeout")]
-    pub timeout_secs: u64,
-    /// Command template; `{model}` and `{brief_file}` are the only placeholders.
-    #[serde(default)]
+    /// Timeout in seconds for a run through this access; left out where the harness card
+    /// owns the launch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout_secs: Option<u64>,
+    /// Command template; `{model}`, `{brief_file}`, `{workdir}` and `{timeout_s}` are the
+    /// only placeholders. Empty where the harness card owns the launch, or where nothing
+    /// launches this access yet.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub argv: Vec<String>,
-    /// How the brief reaches the subprocess (never in argv).
-    #[serde(default)]
-    pub brief_via: BriefVia,
+    /// How the brief reaches the subprocess (never in argv); stdin when `argv` is declared
+    /// without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub brief_via: Option<BriefVia>,
     /// Endpoint for non-CLI access, if any.
     #[serde(default)]
     pub endpoint: String,
@@ -301,10 +301,17 @@ impl Vendor {
                     acc.output
                 );
             }
+            if acc.argv.is_empty() && acc.brief_via.is_some() {
+                bail!(
+                    "vendor {}: access {} declares brief_via without argv",
+                    self.name,
+                    acc.id
+                );
+            }
             if !acc.argv.is_empty() {
                 validate_argv_template(
                     &acc.argv,
-                    acc.brief_via,
+                    acc.brief_via.unwrap_or_default(),
                     &format!("vendor {} access {}", self.name, acc.id),
                 )?;
             }

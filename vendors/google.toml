@@ -1,8 +1,7 @@
 title = "Google Antigravity CLI"
 notes = """
 Models offered through the Google plan via `agy`. Gemini models and Claude models offered on the
-same plan have distinct makers and distinct quota groups (`gemini` vs `claude-and-gpt`). The CLI
-accepts prompts on stdin with `-p` (never passed in argv)."""
+same plan have distinct makers and distinct quota groups (`gemini` vs `claude-and-gpt`)."""
 
 [[access]]
 id = "agy-cli"
@@ -12,10 +11,7 @@ harness = "agy"
 path = "h"
 tools = true
 output = "agy-json"
-timeout_secs = 1800
-argv = ["agy", "--model", "{model}", "--mode", "accept-edits", "--output-format", "json", "-p"]
-brief_via = "stdin"
-note = "Headless CLI; brief is supplied on stdin so it never enters argv."
+note = "Headless CLI. The harness card `agy` declares each launch: argv, brief delivery and timeout."
 
 [[models]]
 id = "gemini-4-neon-xhigh"
