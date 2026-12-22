@@ -299,9 +299,10 @@ impl Vendor {
     /// What ages and is not dated: the prices, context sizes and reset times of this file
     /// that carry no `as_of` and `source`, their own or the file's. A notice, no error.
     pub fn undated(&self) -> usize {
-        let file = (self.as_of.is_some(), self.source.is_some());
+        let stated = |v: &Option<String>| v.as_deref().is_some_and(|v| !v.trim().is_empty());
+        let file = (stated(&self.as_of), stated(&self.source));
         let dated = |as_of: &Option<String>, source: &Option<String>| {
-            (as_of.is_some() || file.0) && (source.is_some() || file.1)
+            (stated(as_of) || file.0) && (stated(source) || file.1)
         };
         let access: usize = self
             .access

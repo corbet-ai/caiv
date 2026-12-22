@@ -244,6 +244,7 @@ fn a_price_or_limit_is_dated_by_its_entry_or_its_file() {
         (dated, "", 0),
         ("", dated, 0),
         ("", "as_of = \"2026-12-22\"\n", 2),
+        ("", "as_of = \"2026-12-22\"\nsource = \"\"\n", 2),
     ] {
         let dir = tempfile::tempdir().expect("temp dir");
         write_vendors(dir.path(), &[("v", body(file, model))]);
