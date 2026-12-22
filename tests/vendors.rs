@@ -3,7 +3,10 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use caiv::{AccessPath, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors};
+use caiv::{
+    AccessPath, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors,
+    load_vendors_strict,
+};
 
 fn minimal_vendor(title: &str) -> String {
     format!(
@@ -258,5 +261,39 @@ fn a_price_or_limit_is_dated_by_its_entry_or_its_file() {
             &[("v", body(&format!("as_of = \"{bad}\"\n"), ""))],
         );
         assert!(load_vendors(dir.path()).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
+    let base = "title = \"t\"\n[[access]]\nid = \"a\"\npath = \"h\"\n";
+    let model = "[[models]]\nid = \"m\"\nmaker = \"x\"\n";
+    let load = |head: &str, tail: &str| {
+        let dir = tempfile::tempdir().expect("temp dir");
+        write_vendors(dir.path(), &[("v", format!("{head}{base}{model}{tail}"))]);
+        (load_vendors(dir.path()), load_vendors_strict(dir.path()))
+    };
+    for (head, tail) in [("", "added = 1\n"), ("added = 1\n", ""), ("", "[added]\n")] {
+        let (read, owned) = load(head, tail);
+        assert!(read.is_ok(), "{head}{tail}");
+        let why = format!("{:#}", owned.expect_err(tail));
+        assert!(
+            why.contains("unknown field") && !why.contains("added"),
+            "{why}"
+        );
+    }
+    let (read, owned) = load("schema = 1\n", "");
+    assert!(
+        read.is_ok() && owned.is_ok(),
+        "the schema this reader knows"
+    );
+    assert!(load("schema = 2\n", "").0.is_err(), "a newer meaning");
+    for binding in [
+        "price_cached = 1.0",
+        "zones = []",
+        "review_only_for = 1",
+        "deny = 1",
+    ] {
+        assert!(load("", &format!("{binding}\n")).0.is_err(), "{binding}");
     }
 }

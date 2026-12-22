@@ -20,6 +20,14 @@ when and where they were read: `as_of = "YYYY-MM-DD"` and `source` (an address o
 command). An entry without its own takes the file's. `caiv check` names what has
 neither as a notice, not an error. Nothing is dated that was not read there.
 
+## Unknown fields
+
+`caiv check` owns these files and refuses every field it does not know. A library
+that reads them passes over an added field with a notice naming the file, so that
+adding one holds nobody up; a field about zones, prices or rights is refused there
+too. Only a change to what an existing field means raises `schema` (a number at the
+top of a file, 1 when absent), and an older reader refuses such a file.
+
 ## Notes
 
 - `anthropic.toml` access `claude-notebook-ssh` carries a placeholder host name

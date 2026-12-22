@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::{Context, Result};
-use caiv::{Vendor, load_vendors};
+use caiv::{Vendor, load_vendors, load_vendors_strict};
 use clap::{Args, Parser, Subcommand};
 use serde::Serialize;
 
@@ -54,7 +54,7 @@ struct Named<'a> {
 }
 
 fn check(args: &Common) -> Result<(String, ExitCode)> {
-    let report = match load_vendors(&args.vendors) {
+    let report = match load_vendors_strict(&args.vendors) {
         // A mistyped path to a directory that exists must not pass.
         Ok(vendors) if vendors.is_empty() => Report {
             ok: false,

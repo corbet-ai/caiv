@@ -1,9 +1,9 @@
-//! Corpus test: load the real bundled vendor declarations through `caiv::load_vendors`.
+//! Corpus test: load the real bundled vendor declarations through `caiv::load_vendors_strict`.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use caiv::{MeterKind, load_vendors};
+use caiv::{MeterKind, load_vendors_strict};
 
 fn vendors_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("vendors")
@@ -12,7 +12,7 @@ fn vendors_dir() -> PathBuf {
 #[test]
 fn loads_real_vendor_corpus() {
     let dir = vendors_dir();
-    let vendors = load_vendors(&dir).expect("load bundled vendor corpus");
+    let vendors = load_vendors_strict(&dir).expect("load bundled vendor corpus");
 
     let names: BTreeSet<String> = vendors.keys().cloned().collect();
     let expected: BTreeSet<String> = [

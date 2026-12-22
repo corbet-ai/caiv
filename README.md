@@ -5,7 +5,7 @@
 <!-- ccid:security:end -->
 
 `caiv` is the letter `v` (Vendors) of the `cai` family: the vendor declarations of
-that family, their strict loader, and the argv-template rules.
+that family, their loaders, and the argv-template rules.
 
 A vendor declaration (`v/<vendor>.toml`; the file stem is the vendor name) holds
 `[[access]]` methods — how a tool reaches the vendor, with harness, path letter,

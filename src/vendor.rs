@@ -64,7 +64,6 @@ fn default_true() -> bool {
 
 /// Minimum remaining percent on a meter required before an offer serves orders of `kind`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct OfferFloor {
     /// Order kind (e.g. `"planning"`) or `"*"` for all kinds.
     pub kind: String,
@@ -76,7 +75,6 @@ pub struct OfferFloor {
 
 /// One access method offered by a vendor (`v/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct Access {
     /// Access method id, unique within the vendor.
     pub id: String,
@@ -133,7 +131,6 @@ pub struct Access {
 
 /// One model offered by a vendor (`v/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct Model {
     /// Model id, unique within the vendor.
     pub id: String,
@@ -195,7 +192,6 @@ impl Model {
 
 /// Vendor declaration (`v/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct Vendor {
     /// Vendor name; set from the file stem by the loader, never from the file body.
     #[serde(skip)]
@@ -435,6 +431,15 @@ impl Vendor {
 
 /// Load every vendor declaration in `dir`, keyed by file stem, validating each before insert.
 pub fn load_vendors(dir: &Path) -> Result<BTreeMap<String, Vendor>> {
+    load(dir, false)
+}
+
+/// As [`load_vendors`], refusing every unknown field: the check of the files' owner.
+pub fn load_vendors_strict(dir: &Path) -> Result<BTreeMap<String, Vendor>> {
+    load(dir, true)
+}
+
+fn load(dir: &Path, strict: bool) -> Result<BTreeMap<String, Vendor>> {
     let mut out = BTreeMap::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("cannot read {}", dir.display()))? {
         let path = entry?.path();
@@ -447,8 +452,10 @@ pub fn load_vendors(dir: &Path) -> Result<BTreeMap<String, Vendor>> {
             .context("vendor file stem")?
             .to_owned();
         let text = std::fs::read_to_string(&path)?;
-        let mut v: Vendor =
-            toml::from_str(&text).with_context(|| format!("parse {}", path.display()))?;
+        let mut v: Vendor = crate::read::parse(&text)
+            .with_context(|| format!("parse {}", path.display()))?
+            .accept(&path, strict)
+            .map_err(anyhow::Error::msg)?;
         v.name = name.clone();
         v.validate()?;
         out.insert(name, v);
