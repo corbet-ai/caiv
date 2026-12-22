@@ -298,7 +298,28 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
         "zones = []",
         "review_only_for = 1",
         "deny = 1",
+        "off = true",
+        "Serves = []",
+        "\"zone.max\" = 1",
+        // Below an unknown name: a table, an array of tables, inline tables.
+        "[policy]\nzones = [\"public\"]",
+        "[[rules]]\nzone = \"private\"",
+        "extra = { deny = [\"x\"] }",
+        "limits.price = 1",
+        "added = [{ a = 1 }, { b = { off = true } }]",
+        "[added.more]\nserves = 1",
     ] {
         assert!(load("", &format!("{binding}\n")).0.is_err(), "{binding}");
     }
+    for free in [
+        "offset = 1",
+        "[added]\nturned_off = 1\nconserves = [{ a = 1 }]",
+    ] {
+        assert!(load("", &format!("{free}\n")).0.is_ok(), "{free}");
+    }
+    // No part of a quoted name with a dot is printed.
+    let (read, owned) = load("", "\"sk-ant.ABCDEF\" = 1\n");
+    assert!(read.is_ok());
+    let why = format!("{:#}", owned.expect_err("owner"));
+    assert!(!why.contains("sk-ant") && !why.contains("ABCDEF"), "{why}");
 }

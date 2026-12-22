@@ -22,6 +22,12 @@ The nine bundled vendor declarations live in `vendors/`. Load them with
 `caiv::load_vendors`; after the `cai-m` switch, `cai-m` consumes this data from the
 published `caiv` release.
 
+`caiv check` owns these files and refuses every field it does not know. The library
+passes over an added field with a notice naming the file; a field about zones, prices
+or rights (`off` and `serves` among them), at any depth, it refuses too. `schema = 1`
+(or nothing) at the top of a file; a higher number says a field changed its meaning
+and is refused.
+
 ## Command
 
 Read-only; `default-features = false` leaves it out of a library build.
