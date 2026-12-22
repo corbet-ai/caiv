@@ -380,6 +380,15 @@ impl Vendor {
                     acc.id
                 );
             }
+            // Without argv a harness card launches the access, with the card's own limit: a
+            // limit written here would never apply. An endpoint is not launched by a card.
+            if acc.argv.is_empty() && acc.endpoint.is_empty() && acc.timeout_secs.is_some() {
+                bail!(
+                    "vendor {}: access {} declares timeout_secs without argv",
+                    self.name,
+                    acc.id
+                );
+            }
             if acc.argv.is_empty() && acc.brief_via.is_some() {
                 bail!(
                     "vendor {}: access {} declares brief_via without argv",

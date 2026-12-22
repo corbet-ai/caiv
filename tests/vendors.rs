@@ -227,6 +227,11 @@ fn a_launch_without_a_limit_or_with_none_at_all_fails_load() {
         ("argv = [\"run\"]\ntimeout_secs = 0\n", false),
         ("timeout_secs = 0\n", false),
         ("argv = [\"run\"]\ntimeout_secs = 1\n", true),
+        ("timeout_secs = 1\n", false),
+        (
+            "endpoint = \"http://example.invalid\"\ntimeout_secs = 1\n",
+            true,
+        ),
     ] {
         let dir = tempfile::tempdir().expect("temp dir");
         write_vendors(dir.path(), &[("v", format!("{head}{access}"))]);
