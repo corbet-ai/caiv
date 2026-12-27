@@ -20,9 +20,7 @@ The meter kinds of a floor are
 [`caio`](https://git.corbet.ch/corbet-ai/caio)'s `MeterKind`, re-exported as
 `caiv::MeterKind`.
 
-The nine bundled vendor declarations live in `vendors/`. Load them with
-`caiv::load_vendors`; after the `cai-m` switch, `cai-m` consumes this data from the
-published `caiv` release.
+The nine bundled vendor declarations live in `vendors/`. Load them with `caiv::load_vendors`.
 
 `caiv check` owns these files and refuses every field it does not know. The library
 passes over an added field with a notice naming the file; a field about zones, prices

@@ -139,9 +139,14 @@ fn file_arg_requires_brief_file_and_rejects_unknown_placeholder() {
     write_vendors(dir.path(), &[("missing", missing.to_string())]);
     assert!(load_vendors(dir.path()).is_err());
 
+    let unknown_dir = tempfile::tempdir().expect("tempdir");
     let unknown = "title = \"Unknown placeholder\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\ntimeout_secs = 60\nargv = [\"run\", \"{unknown_var}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";
-    write_vendors(dir.path(), &[("unknown", unknown.to_string())]);
-    assert!(load_vendors(dir.path()).is_err());
+    write_vendors(unknown_dir.path(), &[("unknown", unknown.to_string())]);
+    let err = load_vendors(unknown_dir.path()).expect_err("unknown placeholder must fail");
+    assert!(
+        format!("{err:#}").contains("unknown placeholder"),
+        "unexpected error: {err:#}"
+    );
 
     let ok_dir = tempfile::tempdir().expect("tempdir");
     let valid = "title = \"File arg\"\n\n[[access]]\nid = \"acc\"\npath = \"h\"\nbrief_via = \"file-arg\"\ntimeout_secs = 60\nargv = [\"run\", \"{model}\", \"{brief_file}\", \"{workdir}\", \"{timeout_s}\"]\n\n[[models]]\nid = \"m1\"\nmaker = \"acme\"\naccess = [\"acc\"]\n";

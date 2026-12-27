@@ -10,15 +10,14 @@ One TOML file per vendor. The file stem is the vendor name (the key returned by
 - `[[models]]`: the models the vendor serves (maker, context size, supported access
   methods, pricing, floors).
 
-These files are data consumed by `caiv::load_vendors`. After the `cai-m` switch
-(slice 04), `cai-m` reads them from the published `caiv` release.
+These files are data consumed by `caiv::load_vendors`.
 
 ## Dates and sources
 
 Prices, limits, reset times and model lists age. A file, an access or a model says
 when and where they were read: `as_of = "YYYY-MM-DD"` and `source` (an address or a
-command). An entry without its own takes the file's. `caiv check` names what has
-neither as a notice, not an error. Nothing is dated that was not read there.
+command). An entry without its own takes the file's. `caiv check` names what lacks
+`as_of` or `source` as a notice, not an error. Nothing is dated that was not read there.
 
 ## Unknown fields
 
