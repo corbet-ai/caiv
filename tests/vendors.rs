@@ -323,3 +323,39 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
     let why = format!("{:#}", owned.expect_err("owner"));
     assert!(!why.contains("sk-ant") && !why.contains("ABCDEF"), "{why}");
 }
+
+#[test]
+fn a_price_is_finite_and_not_negative() {
+    for field in ["price_input_per_mtok", "price_output_per_mtok"] {
+        for (value, ok) in [
+            ("0.0", true),
+            ("2.5", true),
+            ("-1.0", false),
+            ("inf", false),
+            ("-inf", false),
+            ("nan", false),
+        ] {
+            let dir = tempfile::tempdir().expect("tempdir");
+            // The minimal file ends in its model table, so the price lands on the model.
+            let body = format!("{}{field} = {value}\n", minimal_vendor("Priced"));
+            write_vendors(dir.path(), &[("priced", body)]);
+            let loaded = load_vendors(dir.path());
+            assert_eq!(loaded.is_ok(), ok, "{field} = {value}: {loaded:?}");
+        }
+    }
+}
+
+#[test]
+fn extra_braces_do_not_hide_a_placeholder() {
+    for (arg, ok) in [
+        ("{{brief}}", false),
+        ("{x{brief}", false),
+        ("{{unknown}}", false),
+        ("{{model}}", true),
+        (r#"{"a":{"b":1}}"#, true),
+    ] {
+        let argv = vec!["run".to_string(), arg.to_string()];
+        let checked = caiv::validate_argv_template(&argv, caiv::BriefVia::Stdin, "test");
+        assert_eq!(checked.is_ok(), ok, "{arg}: {checked:?}");
+    }
+}

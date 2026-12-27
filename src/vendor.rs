@@ -225,6 +225,11 @@ pub fn validate_argv_template(argv: &[String], brief_via: BriefVia, ctx: &str) -
             let after = &rest[i + 1..];
             let Some(j) = after.find('}') else { break };
             let name = &after[..j];
+            // `{{brief}}`: the placeholder starts at the inner brace, so look again from there.
+            if name.contains('{') {
+                rest = after;
+                continue;
+            }
             let word =
                 !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
             if word {
@@ -415,6 +420,19 @@ impl Vendor {
         for m in &self.models {
             if !model_ids.insert(m.id.as_str()) {
                 bail!("vendor {}: duplicate model id {:?}", self.name, m.id);
+            }
+            for (field, price) in [
+                ("price_input_per_mtok", m.price_input_per_mtok),
+                ("price_output_per_mtok", m.price_output_per_mtok),
+            ] {
+                // A price below zero would pass any spending limit, and NaN compares with none.
+                if let Some(p) = price.filter(|p| !p.is_finite() || *p < 0.0) {
+                    bail!(
+                        "vendor {}: model {}: {field} {p} must be finite and not negative",
+                        self.name,
+                        m.id
+                    );
+                }
             }
             for aid in &m.access {
                 if !access_ids.contains(aid.as_str()) {

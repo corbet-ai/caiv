@@ -11,7 +11,9 @@ A vendor declaration (`v/<vendor>.toml`; the file stem is the vendor name) holds
 `[[access]]` methods — how a tool reaches the vendor, with harness, path letter,
 output format, argv template, and meter floors — and `[[models]]` — the models the
 vendor serves, with maker, context size, supported access methods, pricing, and
-floors. This crate parses and validates those declarations and knows nothing of
+floors. A declared price is a finite number, zero or more. In an argv template
+braces around a placeholder do not hide it: `{{brief}}` is refused like `{brief}`.
+This crate parses and validates those declarations and knows nothing of
 accounts, profiles, or offers: kind and tier are requested by tools, never a model
 name, and live outside this crate.
 The meter kinds of a floor are
