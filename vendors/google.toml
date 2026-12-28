@@ -13,6 +13,16 @@ tools = true
 output = "agy-json"
 note = "Headless CLI. The harness card `agy` declares the launches: argv, brief delivery and timeout."
 
+[[access]]
+id = "agy-picture"
+lanes = 4
+retry_after_secs = 600
+harness = "agy"
+path = "h"
+tools = true
+output = "agy-json"
+note = "Pictures through agy's subagent image-generator, by the card launch `agy-picture`. About half a minute to a minute a picture; 16:9 asked in words gave a 1344x756 JPEG."
+
 [[models]]
 id = "gemini-4-neon-xhigh"
 label = "Gemini Neon (XHigh)"
@@ -72,7 +82,7 @@ id = "gemini-4-neon-low"
 label = "Gemini Neon (Low)"
 maker = "google"
 context_tokens = 1000000
-access = ["agy-cli"]
+access = ["agy-cli", "agy-picture"]
 quota_group = "gemini"
 
 [[models.floors]]

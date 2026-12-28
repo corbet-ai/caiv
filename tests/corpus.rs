@@ -36,7 +36,7 @@ fn loads_real_vendor_corpus() {
 
     let total_access: usize = vendors.values().map(|v| v.access.len()).sum();
     let total_models: usize = vendors.values().map(|v| v.models.len()).sum();
-    assert_eq!(total_access, 11, "total access count");
+    assert_eq!(total_access, 12, "total access count");
     assert_eq!(total_models, 39, "total model count");
 
     // Per-vendor spot checks that catch silent truncation.
@@ -45,7 +45,7 @@ fn loads_real_vendor_corpus() {
     assert_eq!(anthropic.models.len(), 3, "anthropic model count");
 
     let google = vendors.get("google").expect("google present");
-    assert_eq!(google.access.len(), 1, "google access count");
+    assert_eq!(google.access.len(), 2, "google access count");
     assert_eq!(google.models.len(), 23, "google model count");
     let google_floor_count: usize = google.models.iter().map(|m| m.floors.len()).sum();
     assert!(
