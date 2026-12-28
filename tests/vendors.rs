@@ -298,6 +298,7 @@ fn an_added_field_is_passed_over_by_readers_and_refused_by_the_owner() {
         "the schema this reader knows"
     );
     assert!(load("schema = 2\n", "").0.is_err(), "a newer meaning");
+    assert!(load("schema = 0\n", "").0.is_err(), "no such schema");
     for binding in [
         "price_cached = 1.0",
         "zones = []",

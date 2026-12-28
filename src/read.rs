@@ -30,7 +30,7 @@ pub struct Parsed<T> {
     binding: bool,
 }
 
-/// Parse a data file. A newer schema is an error; unknown fields are noted for
+/// Parse a data file. Any schema but [`SCHEMA`] is an error; unknown fields are noted for
 /// [`Parsed::accept`].
 pub fn parse<T: DeserializeOwned>(text: &str) -> Result<Parsed<T>, toml::de::Error> {
     #[derive(serde::Deserialize)]
@@ -38,10 +38,15 @@ pub fn parse<T: DeserializeOwned>(text: &str) -> Result<Parsed<T>, toml::de::Err
         schema: Option<u32>,
     }
     if let Some(schema) = toml::from_str::<Head>(text)?.schema
-        && schema > SCHEMA
+        && schema != SCHEMA
     {
+        if schema > SCHEMA {
+            return Err(toml::de::Error::custom(format!(
+                "file schema {schema} is newer than {SCHEMA}, the last this reader knows"
+            )));
+        }
         return Err(toml::de::Error::custom(format!(
-            "file schema {schema} is newer than {SCHEMA}, the last this reader knows"
+            "unsupported file schema {schema} (expected {SCHEMA})"
         )));
     }
     let mut unknown = Vec::new();
