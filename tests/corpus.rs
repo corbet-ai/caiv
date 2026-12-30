@@ -106,3 +106,18 @@ fn loads_real_vendor_corpus() {
         }
     }
 }
+
+/// Without its public name a model has no price and no other seller, and nobody would notice.
+#[test]
+fn every_model_has_its_public_name_but_for_the_routers() {
+    let vendors = load_vendors_strict(&vendors_dir()).expect("load bundled vendor corpus");
+    let nameless: BTreeSet<&str> = vendors
+        .values()
+        .flat_map(|vendor| &vendor.models)
+        .filter(|model| model.listed_as.is_none() && !model.is_routed_maker())
+        .map(|model| model.id.as_str())
+        .collect();
+    // Google hands these two on to models of its choice; no list has them.
+    let expected = ["gemini-pro-orchestrator", "gemini-pro-orchestrator-neon"];
+    assert_eq!(nameless, BTreeSet::from(expected));
+}

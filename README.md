@@ -10,8 +10,9 @@ that family, their loaders, and the argv-template rules.
 A vendor declaration (`v/<vendor>.toml`; the file stem is the vendor name) holds
 `[[access]]` methods — how a tool reaches the vendor, with harness, path letter and
 meter floors — and `[[models]]` — the models the vendor serves, with maker, context
-size, what they read besides text (`inputs`), pricing, floors, and the access methods
-that serve them, the one to prefer first. A command stands at an access only where the
+size, what they read besides text (`inputs`), the name the public lists have for them
+(`listed_as`, by which a price is found), pricing, floors, and the access methods that
+serve them, the one to prefer first. A command stands at an access only where the
 harness card (`caih`) holds no launch for it; what starts a model is written once.
 A declared price is a finite number, zero or more. In an argv template
 braces around a placeholder do not hide it: `{{brief}}` is refused like `{brief}`.

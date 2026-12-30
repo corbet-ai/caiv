@@ -13,6 +13,7 @@ tools = true
 id = "gpt-6.3-astra"
 label = "GPT-6.3 Astra"
 maker = "openai"
+listed_as = "openai/gpt-6.3-astra"
 context_tokens = 200000
 access = ["codex-cli"]
 quota_group = "codex"

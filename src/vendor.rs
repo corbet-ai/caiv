@@ -171,6 +171,11 @@ pub struct Model {
     pub label: String,
     /// Maker of this model (or `routed`/`pool`/`unknown` when opaque).
     pub maker: String,
+    /// The name of this model in the public lists (those `caii` reads), such as
+    /// `anthropic/claude-opus-5-5`: by it its price and its other sellers are found. None for a
+    /// router, which picks the model anew each time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub listed_as: Option<String>,
     /// When a routed pool cannot guarantee one maker, declare `["any"]` (or explicit candidates).
     #[serde(default)]
     pub possible_makers: Vec<String>,

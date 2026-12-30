@@ -22,6 +22,7 @@ note = "One question and one answer without a harness, by the card launch of thi
 id = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 label = "DeepSeek V4.1 Flash (ModelScope)"
 maker = "deepseek"
+listed_as = "deepseek/deepseek-v4.1-flash-1017"
 context_tokens = 128000
 inputs = ["image"]
 access = ["claude-free-modelscope-ask", "claude-free-modelscope"]

@@ -21,6 +21,7 @@ note = "One question and one answer without a harness, by the card launch of thi
 id = "LongCat-2.5"
 label = "LongCat 2.5"
 maker = "longcat"
+listed_as = "meituan/longcat-2.5"
 context_tokens = 128000
 access = ["claude-free-longcat-ask", "claude-free-longcat"]
 note = "Answered 402, usage limit reached, on 2026-12-14 and 2026-12-30."
