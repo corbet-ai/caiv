@@ -82,17 +82,14 @@ fn loads_real_vendor_corpus() {
         }
     }
 
+    // A server of one's own is asked directly only: its models are given no tools.
     let local = vendors.get("local").expect("local present");
-    assert_eq!(local.access.len(), 1, "local access count");
-    let local_access = &local.access[0];
-    assert!(
-        local_access.argv.is_empty(),
-        "local access argv must be empty (not runnable yet)"
-    );
-    assert_eq!(
-        local_access.endpoint, "to be declared",
-        "local access endpoint placeholder must be preserved"
-    );
+    let ways: Vec<(&str, bool)> = local
+        .access
+        .iter()
+        .map(|a| (a.id.as_str(), a.tools))
+        .collect();
+    assert_eq!(ways, [("claude-local-ask", false)]);
 
     // Every model access reference resolves (also enforced by validate(), asserted here
     // explicitly against the real loaded corpus).

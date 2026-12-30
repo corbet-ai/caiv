@@ -1,22 +1,29 @@
-title = "Local inference runtime"
+title = "A server of one's own"
 notes = """
-Local llama.cpp servers fronted by an OpenAI-compatible proxy. Endpoint and loaded model list are
-not wired on this host yet, so no argv is declared."""
+Models on a graphics card of one's own: llama.cpp, which llama-swap starts on demand, with LiteLLM in front. What is asked
+stays in the house, so an account of this vendor may carry the zone `confidential`. One model at a time is on the card:
+the first question loads it (34 seconds for gpt-oss 20B on an RX 6800, 1.3 seconds for the next one), and a question for
+another model waits until the card is free. The names are those of the server; `claude-local models` lists them. Only what
+was tried stands here."""
 
 [[access]]
-id = "local-openai"
-harness = "claude"
-path = "r"
+id = "claude-local-ask"
+retry_after_secs = 300
+harness = "claude-local"
+path = "g"
 tools = false
-output = "text"
-timeout_secs = 600
-endpoint = "to be declared"
-note = "OpenAI-compatible local runtime; not runnable until endpoint and model id are declared."
+as_of = "2026-12-30"
+source = "tried by hand, in the cage with `only=1`"
+note = """
+One question and one answer without a harness, by the card launch of this name. Claude Code itself is not offered: behind
+LiteLLM it used its tools and wrote the right file, then broke off with error 400 (`item['content'] is not an array`)."""
 
 [[models]]
-id = "local-default"
-label = "Local default model"
-maker = "local"
-context_tokens = 32768
-access = ["local-openai"]
-note = "Placeholder until loaded local model is declared."
+id = "gpt-oss-20b-Q8_0"
+label = "gpt-oss 20B"
+maker = "openai"
+context_tokens = 65536
+access = ["claude-local-ask"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the server's start command (`-c 65536 -np 1`)"
