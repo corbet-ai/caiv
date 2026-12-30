@@ -21,7 +21,7 @@ harness = "agy"
 path = "h"
 tools = true
 output = "agy-json"
-note = "Pictures through agy's subagent image-generator, by the card launch `agy-picture`. About half a minute to a minute a picture; 16:9 asked in words gave a 1344x756 JPEG."
+note = "Pictures through agy's subagent image-generator, by the card launch `agy-picture`. About half a minute to a minute a picture, a JPEG of about one megapixel in one of seven shapes: caip, `data/prompt/gemini-nano-banana-3.toml`."
 
 [[models]]
 id = "gemini-4-neon-xhigh"
