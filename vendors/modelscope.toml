@@ -9,15 +9,19 @@ retry_after_secs = 3600
 harness = "claude-free"
 path = "h"
 tools = true
-output = "claude-json"
-timeout_secs = 900
-argv = ["claude-free", "--provider", "modelscope", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
-brief_via = "stdin"
-note = "Launcher must be on PATH or CAI_PATH."
+
+[[access]]
+id = "claude-free-modelscope-ask"
+retry_after_secs = 3600
+harness = "claude-free"
+path = "g"
+tools = false
+note = "One question and one answer without a harness, by the card launch of this name."
 
 [[models]]
 id = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 label = "DeepSeek V4.1 Flash (ModelScope)"
 maker = "deepseek"
 context_tokens = 128000
-access = ["claude-free-modelscope"]
+inputs = ["image"]
+access = ["claude-free-modelscope-ask", "claude-free-modelscope"]

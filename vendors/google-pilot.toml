@@ -12,11 +12,7 @@ retry_after_secs = 900
 harness = "opencode"
 path = "h"
 tools = true
-output = "opencode-json"
-timeout_secs = 2700
-argv = ["opencode", "run", "-m", "google-ai-plan/{model}", "--auto", "--format", "json", "Read the brief file {brief_file} and carry out the task described there."]
-brief_via = "file-arg"
-note = "Pilot through OpenCode; brief file path named in the prompt argument, contents never in argv."
+note = "The brief is named in the prompt, never written there."
 
 [[models]]
 id = "gemini-4-neon"

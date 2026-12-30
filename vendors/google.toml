@@ -10,7 +10,6 @@ retry_after_secs = 600
 harness = "agy"
 path = "h"
 tools = true
-output = "agy-json"
 note = "Headless CLI. The harness card `agy` declares the launches: argv, brief delivery and timeout."
 
 [[access]]
@@ -20,7 +19,6 @@ retry_after_secs = 600
 harness = "agy"
 path = "h"
 tools = true
-output = "agy-json"
 note = "Pictures through agy's subagent image-generator, by the card launch `agy-picture`. About half a minute to a minute a picture, a JPEG of about one megapixel in one of seven shapes: caip, `data/prompt/gemini-nano-banana-3.toml`."
 
 [[models]]
@@ -28,6 +26,7 @@ id = "gemini-4-neon-xhigh"
 label = "Gemini Neon (XHigh)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -46,6 +45,7 @@ id = "gemini-4-neon-high"
 label = "Gemini Neon (High)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -64,6 +64,7 @@ id = "gemini-4-neon-medium"
 label = "Gemini Neon (Medium)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -82,6 +83,7 @@ id = "gemini-4-neon-low"
 label = "Gemini Neon (Low)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli", "agy-picture"]
 quota_group = "gemini"
 
@@ -100,6 +102,7 @@ id = "gemini-4-carbon-high"
 label = "Gemini Carbon (High)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -108,6 +111,7 @@ id = "gemini-4-carbon-medium"
 label = "Gemini Carbon (Medium)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -116,6 +120,7 @@ id = "gemini-4-carbon-low"
 label = "Gemini Carbon (Low)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -124,6 +129,7 @@ id = "gemini-helium-xhigh"
 label = "Gemini Helium (XHigh)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -132,6 +138,7 @@ id = "gemini-helium-high"
 label = "Gemini Helium (High)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -140,6 +147,7 @@ id = "gemini-helium-medium"
 label = "Gemini Helium (Medium)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -148,6 +156,7 @@ id = "gemini-helium-low"
 label = "Gemini Helium (Low)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -156,6 +165,7 @@ id = "gemini-4-hydrogen-xhigh"
 label = "Gemini Hydrogen (XHigh)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -164,6 +174,7 @@ id = "gemini-4-hydrogen-high"
 label = "Gemini Hydrogen (High)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -172,6 +183,7 @@ id = "gemini-4-hydrogen-medium"
 label = "Gemini Hydrogen (Medium)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -180,6 +192,7 @@ id = "gemini-4-hydrogen-low"
 label = "Gemini Hydrogen (Low)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 
@@ -188,6 +201,7 @@ id = "gemini-pro-orchestrator-neon"
 label = "Orchestrator (Neon)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 note = "An orchestrator, not a single model."
@@ -207,6 +221,7 @@ id = "gemini-pro-orchestrator"
 label = "Orchestrator (Carbon)"
 maker = "google"
 context_tokens = 1000000
+inputs = ["image", "pdf"]
 access = ["agy-cli"]
 quota_group = "gemini"
 note = "An orchestrator, not a single model."

@@ -8,16 +8,19 @@ retry_after_secs = 3600
 harness = "claude-free"
 path = "h"
 tools = true
-output = "claude-json"
-timeout_secs = 900
-argv = ["claude-free", "--provider", "longcat", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
-brief_via = "stdin"
-note = "Launcher must be on PATH or CAI_PATH."
+
+[[access]]
+id = "claude-free-longcat-ask"
+retry_after_secs = 3600
+harness = "claude-free"
+path = "g"
+tools = false
+note = "One question and one answer without a harness, by the card launch of this name."
 
 [[models]]
 id = "LongCat-2.5"
 label = "LongCat 2.5"
 maker = "longcat"
 context_tokens = 128000
-access = ["claude-free-longcat"]
-note = "Answered 402 usage limit reached on last check (2026-12-14)."
+access = ["claude-free-longcat-ask", "claude-free-longcat"]
+note = "Answered 402, usage limit reached, on 2026-12-14 and 2026-12-30."

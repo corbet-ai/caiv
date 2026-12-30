@@ -12,6 +12,6 @@ pub mod vendor;
 
 pub use caio::MeterKind;
 pub use vendor::{
-    Access, AccessPath, BriefVia, Model, OfferFloor, Vendor, expand_argv_model_and_file,
+    Access, AccessPath, BriefVia, InputKind, Model, OfferFloor, Vendor, expand_argv_model_and_file,
     load_vendors, load_vendors_strict, validate_argv_template,
 };

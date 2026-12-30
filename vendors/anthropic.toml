@@ -21,11 +21,7 @@ lanes = 1
 harness = "claude-notebook"
 path = "h"
 tools = true
-output = "claude-json"
-timeout_secs = 1800
-argv = ["ssh", "notebook-host", "cd {workdir} && env -u CLAUDE_CONFIG_DIR claude --model {model} -p --dangerously-skip-permissions --output-format json"]
-brief_via = "stdin"
-note = "Notebook over ssh; brief on stdin, env -u CLAUDE_CONFIG_DIR so the notebook account is used. Host name supplied by the operator, never journaled."
+note = "Over ssh with the login of the notebook itself. The name of the host comes from the operator and is never journaled."
 
 [[access]]
 id = "claude-completion"
@@ -44,6 +40,7 @@ id = "haiku"
 label = "Claude Haiku"
 maker = "anthropic"
 context_tokens = 200000
+inputs = ["image", "pdf"]
 access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
 quota_group = "claude"
 
@@ -52,6 +49,7 @@ id = "sonnet"
 label = "Claude Sonnet"
 maker = "anthropic"
 context_tokens = 200000
+inputs = ["image", "pdf"]
 access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
 quota_group = "claude"
 
@@ -60,5 +58,6 @@ id = "opus"
 label = "Claude Opus"
 maker = "anthropic"
 context_tokens = 200000
+inputs = ["image", "pdf"]
 access = ["claude-cli", "claude-completion", "claude-notebook-ssh"]
 quota_group = "claude"

@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use caiv::{
-    AccessPath, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors,
+    AccessPath, InputKind, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors,
     load_vendors_strict,
 };
 
@@ -197,23 +197,39 @@ fn meter_kind_and_access_path_wire_forms() {
     assert_eq!(MeterKind::FiveHour.to_string(), "five-hour");
 }
 
-/// What `opencode run --format json` prints has a name, and every name is loaded.
+/// Every form of output a harness card can name is known here too.
 #[test]
-fn opencode_json_is_a_known_output_and_the_pilot_declares_it() {
-    let shipped = load_vendors(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors")))
-        .expect("shipped vendors");
-    assert_eq!(shipped["google-pilot"].access[0].output, "opencode-json");
+fn the_forms_of_output_are_known() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    for output in ["text", "claude-json", "agy-json", "opencode-json"] {
+        let body = minimal_vendor("Forms").replacen(
+            "path = \"h\"\n",
+            &format!("path = \"h\"\noutput = \"{output}\"\n"),
+            1,
+        );
+        write_vendors(dir.path(), &[("forms", body)]);
+        let loaded = load_vendors(dir.path()).expect(output);
+        assert_eq!(loaded["forms"].access[0].output, output);
+    }
 }
 
-/// The `agy` card declares each launch; a second copy here had already drifted from it.
+/// A harness card (`caih`) declares each launch. A second copy here is what readers are shown and
+/// what never runs: each one had drifted from its card. The two that still stand have no launch
+/// in the card of `claude`.
 #[test]
-fn the_agy_launch_is_declared_by_its_harness_card_alone() {
+fn a_launch_is_declared_by_the_harness_card_alone() {
     let shipped = load_vendors(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors")))
         .expect("shipped vendors");
-    let agy = &shipped["google"].access[0];
-    assert_eq!(agy.harness, "agy");
-    assert!(agy.argv.is_empty());
-    assert_eq!((agy.brief_via, agy.timeout_secs), (None, None));
+    let mut copies: Vec<&str> = shipped
+        .values()
+        .flat_map(|vendor| &vendor.access)
+        .filter(|access| {
+            !access.argv.is_empty() || access.brief_via.is_some() || access.output != "text"
+        })
+        .map(|access| access.id.as_str())
+        .collect();
+    copies.sort_unstable();
+    assert_eq!(copies, ["claude-cli", "claude-completion"]);
 }
 
 #[test]
@@ -364,4 +380,31 @@ fn extra_braces_do_not_hide_a_placeholder() {
         let checked = caiv::validate_argv_template(&argv, caiv::BriefVia::Stdin, "test");
         assert_eq!(checked.is_ok(), ok, "{arg}: {checked:?}");
     }
+}
+
+#[test]
+fn a_model_says_what_it_reads_besides_text() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let with = |inputs: &str| {
+        minimal_vendor("Reads")
+            .replace("maker = \"acme\"\n", &format!("maker = \"acme\"\n{inputs}"))
+    };
+    write_vendors(
+        dir.path(),
+        &[("reads", with("inputs = [\"image\", \"pdf\"]\n"))],
+    );
+    let loaded = load_vendors_strict(dir.path()).expect("known kinds");
+    assert_eq!(
+        loaded["reads"].models[0].inputs,
+        [InputKind::Image, InputKind::Pdf]
+    );
+    write_vendors(dir.path(), &[("reads", with(""))]);
+    assert!(
+        load_vendors(dir.path()).unwrap()["reads"].models[0]
+            .inputs
+            .is_empty()
+    );
+    // A word nobody knows must not pass for "reads nothing": the model would be passed over.
+    write_vendors(dir.path(), &[("reads", with("inputs = [\"picture\"]\n"))]);
+    assert!(load_vendors(dir.path()).is_err());
 }

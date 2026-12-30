@@ -10,23 +10,33 @@ retry_after_secs = 300
 harness = "claude-go"
 path = "h"
 tools = true
-output = "claude-json"
-timeout_secs = 1800
-argv = ["claude-go", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
-brief_via = "stdin"
-note = "Launcher must be on PATH or CAI_PATH."
+
+[[access]]
+id = "claude-go-ask"
+lanes = 4
+retry_after_secs = 300
+harness = "claude-go"
+path = "g"
+tools = false
+note = "One question and one answer without a harness, by the card launch of this name."
 
 [[models]]
 id = "deepseek-v4.1-flash"
 label = "DeepSeek V4.1 Flash"
 maker = "deepseek"
-context_tokens = 128000
-access = ["claude-go"]
+context_tokens = 1000000
+inputs = ["image", "pdf"]
+access = ["claude-go-ask", "claude-go"]
+as_of = "2026-12-30"
+source = "https://models.dev/api.json"
 note = "Launcher default."
 
 [[models]]
 id = "muse-ember-1.1"
 label = "Muse Ember 1.1"
 maker = "muse"
-context_tokens = 128000
-access = ["claude-go"]
+context_tokens = 1048576
+inputs = ["image", "pdf"]
+access = ["claude-go-ask", "claude-go"]
+as_of = "2026-12-30"
+source = "https://models.dev/api.json"

@@ -53,6 +53,38 @@ pub enum BriefVia {
     FileArg,
 }
 
+/// A kind of file a model can read besides text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum InputKind {
+    /// A picture.
+    Image,
+    /// A PDF, its pages as they look.
+    Pdf,
+    /// Sound.
+    Audio,
+    /// A film.
+    Video,
+}
+
+impl InputKind {
+    /// The lowercase wire name of this kind.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            InputKind::Image => "image",
+            InputKind::Pdf => "pdf",
+            InputKind::Audio => "audio",
+            InputKind::Video => "video",
+        }
+    }
+}
+
+impl fmt::Display for InputKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// Harness stdout format (stored as string to avoid a dependency cycle with `cai-h`).
 fn default_output() -> String {
     "text".into()
@@ -145,7 +177,11 @@ pub struct Model {
     /// Declared context window in tokens, if known.
     #[serde(default)]
     pub context_tokens: Option<u64>,
-    /// Access method ids that can serve this model.
+    /// What it reads besides text. Only what was seen to work through its accesses: a provider
+    /// can drop a picture without a word, and the model then answers about nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inputs: Vec<InputKind>,
+    /// Access method ids that can serve this model, the one to prefer first.
     #[serde(default)]
     pub access: Vec<String>,
     /// Parallel lanes for offers of this model (declared per offer on the vendor).

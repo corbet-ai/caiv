@@ -8,11 +8,6 @@ id = "codex-cli"
 harness = "codex"
 path = "h"
 tools = true
-output = "text"
-timeout_secs = 1800
-argv = ["codex", "exec", "-m", "{model}", "--sandbox", "workspace-write", "--skip-git-repo-check", "--ephemeral", "-"]
-brief_via = "stdin"
-note = "Reads prompt from stdin via trailing `-`."
 
 [[models]]
 id = "gpt-6.3-astra"

@@ -36,7 +36,7 @@ fn loads_real_vendor_corpus() {
 
     let total_access: usize = vendors.values().map(|v| v.access.len()).sum();
     let total_models: usize = vendors.values().map(|v| v.models.len()).sum();
-    assert_eq!(total_access, 12, "total access count");
+    assert_eq!(total_access, 16, "total access count");
     assert_eq!(total_models, 47, "total model count");
 
     // Per-vendor spot checks that catch silent truncation.
@@ -67,6 +67,20 @@ fn loads_real_vendor_corpus() {
         .find(|m| m.id == "auto")
         .expect("freellmapi auto model present");
     assert!(auto.is_routed_maker(), "freellmapi auto must be routed");
+
+    // Each vendor that can be asked directly says so with an access that has no tools, and its
+    // models name that one first: an order that needs no tools takes the first that fits.
+    for name in ["freellmapi", "longcat", "modelscope", "opencode-go"] {
+        let vendor = &vendors[name];
+        for model in &vendor.models {
+            let ways: Vec<bool> = model
+                .access
+                .iter()
+                .map(|id| vendor.access.iter().find(|a| &a.id == id).unwrap().tools)
+                .collect();
+            assert_eq!(ways, [false, true], "{name} {}", model.id);
+        }
+    }
 
     let local = vendors.get("local").expect("local present");
     assert_eq!(local.access.len(), 1, "local access count");
