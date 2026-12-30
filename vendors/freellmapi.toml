@@ -1,12 +1,13 @@
 title = "FreeLLMAPI pool"
 notes = """
-Spreads requests over the free tiers of many providers and keys. Because the router picks the
-upstream model dynamically, `maker = "routed"` and `possible_makers = ["any"]`: any request that
-excludes a maker excludes these offers."""
+Spreads requests over the free tiers of many providers and keys. A model asked for by name is served
+as that model by one of its providers, or refused. The routers (`auto`, `free-router`, `kilo-auto`)
+pick the model themselves, so for them `maker = "routed"` and `possible_makers = ["any"]`: any request
+that excludes a maker excludes them. Which models the pool holds, with context size, tools and
+pictures, stands at its `/v1/models`."""
 
 [[access]]
 id = "claude-fla"
-lanes = 1
 retry_after_secs = 300
 harness = "claude-fla"
 path = "h"
@@ -15,45 +16,142 @@ output = "claude-json"
 timeout_secs = 900
 argv = ["claude-fla", "--model", "{model}", "--", "--permission-mode", "acceptEdits", "--output-format", "json", "-p"]
 brief_via = "stdin"
-note = "Launcher must be on PATH or CAI_PATH; brief is supplied on stdin."
+note = "Launcher must be on PATH or CAI_PATH; brief is supplied on stdin. Lanes stand at the models: how many orders a model carried side by side (caif, `pool/poolrun.models`), 1 where that was not measured."
 
 [[models]]
-id = "auto"
-label = "Free pool auto-router"
-maker = "routed"
-possible_makers = ["any"]
+id = "agnes-2.5-flash"
+label = "Agnes 2.5 Flash"
+maker = "agnes"
+context_tokens = 209715
+access = ["claude-fla"]
+lanes = 8
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "nemotron-3.5-lightning"
+label = "Nemotron 3.5 Lightning"
+maker = "nvidia"
+context_tokens = 838860
+access = ["claude-fla"]
+lanes = 6
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "deepseek-aideepseek-v4.1-flash-1017"
+label = "DeepSeek V4.1 Flash (ModelScope)"
+maker = "deepseek"
 context_tokens = 128000
 access = ["claude-fla"]
-note = "The pool picks the upstream provider."
+lanes = 5
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+note = "The pool names no context size."
+
+[[models]]
+id = "north-mini-code"
+label = "North Mini Code"
+maker = "cohere"
+context_tokens = 204800
+access = ["claude-fla"]
+lanes = 2
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+note = "Few requests a day per key."
+
+[[models]]
+id = "nemotron-3-ultra-550b-a55b"
+label = "Nemotron 3 Ultra 550B"
+maker = "nvidia"
+context_tokens = 800000
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "command-a-2"
+label = "Command A+"
+maker = "cohere"
+context_tokens = 104857
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "sensenova-6.8-flash-lite"
+label = "SenseNova 6.8 Flash-Lite"
+maker = "sensetime"
+context_tokens = 209715
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "nemotron-3-super-120b"
+label = "Nemotron 3 Super 120B"
+maker = "nvidia"
+context_tokens = 209715
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "qwen3.8-27b"
+label = "Qwen3.8 27B"
+maker = "alibaba"
+context_tokens = 209600
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+note = "Its limit per minute is below one request of an agent (about 11,000 tokens): for direct calls only."
+
+[[models]]
+id = "gpt-oss-120b"
+label = "GPT OSS 120B"
+maker = "openai"
+context_tokens = 104857
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+note = "Its limit per minute is below one request of an agent (about 11,000 tokens): for direct calls only."
 
 [[models]]
 id = "free-router"
 label = "Free router"
 maker = "routed"
 possible_makers = ["any"]
-context_tokens = 128000
+context_tokens = 160000
 access = ["claude-fla"]
-
-[[models]]
-id = "nemotron-3-super-120b"
-label = "Nemotron 3 Super 120B"
-maker = "routed"
-possible_makers = ["any"]
-context_tokens = 128000
-access = ["claude-fla"]
-
-[[models]]
-id = "north-mini-code"
-label = "North Mini Code"
-maker = "routed"
-possible_makers = ["any"]
-context_tokens = 128000
-access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
 
 [[models]]
 id = "kilo-auto"
 label = "Kilo auto"
 maker = "routed"
 possible_makers = ["any"]
-context_tokens = 128000
+context_tokens = 204800
 access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+
+[[models]]
+id = "auto"
+label = "Free pool auto-router"
+maker = "routed"
+possible_makers = ["any"]
+context_tokens = 209600
+access = ["claude-fla"]
+lanes = 1
+as_of = "2026-12-30"
+source = "the pool, /v1/models"
+note = "The pool picks the model and tries one provider after another: from seconds to minutes."
