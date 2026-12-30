@@ -23,7 +23,7 @@ required-features = ["cli"]
 
 [dependencies]
 anyhow = "1"
-caio = { version = "0.1.0", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "7691be13703855c6f960d5d079cfc9723547489e" }
+caio = { version = "0.2.0", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "4beb642f164b036870700e0d3c7f641c9b411422" }
 clap = { version = "4.6.10", features = ["derive"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_ignored = "0.1.14"
