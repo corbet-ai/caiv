@@ -7,7 +7,7 @@
 `caiv` is the letter `v` (Vendors) of the `cai` family: the vendor declarations of
 that family, their loaders, and the argv-template rules.
 
-A vendor declaration (`v/<vendor>.toml`; the file stem is the vendor name) holds
+A vendor declaration (`vendors/<vendor>.toml`; the file stem is the vendor name) holds
 `[[access]]` methods — how a tool reaches the vendor, with harness, path letter and
 meter floors — and `[[models]]` — the models the vendor serves, with maker, context
 size, what they read besides text (`inputs`), the name the public lists have for them
@@ -23,7 +23,8 @@ The meter kinds of a floor are
 [`caio`](https://git.corbet.ch/corbet-ai/caio)'s `MeterKind`, re-exported as
 `caiv::MeterKind`.
 
-The nine bundled vendor declarations live in `vendors/`. Load them with `caiv::load_vendors`.
+The nine vendor declarations of this repository live in `vendors/` and are compiled in:
+`caiv::built_in_vendors`. `caiv::load_vendors` reads another folder of such files.
 
 `caiv check` owns these files and refuses every field it does not know. The library
 passes over an added field with a notice naming the file; a field about zones, prices

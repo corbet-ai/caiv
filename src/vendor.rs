@@ -1,5 +1,5 @@
 //! Vendor declarations: access methods, models, and meter floors strict-loaded from
-//! `v/<vendor>.toml` files, with argv-template rules and the vendor half of validation.
+//! `vendors/<vendor>.toml` files, with argv-template rules and the vendor half of validation.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
@@ -105,7 +105,7 @@ pub struct OfferFloor {
     pub min_percent: f64,
 }
 
-/// One access method offered by a vendor (`v/<vendor>.toml`).
+/// One access method offered by a vendor (`vendors/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Access {
     /// Access method id, unique within the vendor.
@@ -161,7 +161,7 @@ pub struct Access {
     pub source: Option<String>,
 }
 
-/// One model offered by a vendor (`v/<vendor>.toml`).
+/// One model offered by a vendor (`vendors/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Model {
     /// Model id, unique within the vendor.
@@ -231,7 +231,7 @@ impl Model {
     }
 }
 
-/// Vendor declaration (`v/<vendor>.toml`).
+/// Vendor declaration (`vendors/<vendor>.toml`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Vendor {
     /// Vendor name; set from the file stem by the loader, never from the file body.
@@ -497,6 +497,30 @@ impl Vendor {
     }
 }
 
+/// The declarations of this repository (`vendors/*.toml`), compiled in: name and text.
+const BUILT_IN: &[(&str, &str)] = &[
+    ("anthropic", include_str!("../vendors/anthropic.toml")),
+    ("freellmapi", include_str!("../vendors/freellmapi.toml")),
+    ("google", include_str!("../vendors/google.toml")),
+    ("google-pilot", include_str!("../vendors/google-pilot.toml")),
+    ("local", include_str!("../vendors/local.toml")),
+    ("longcat", include_str!("../vendors/longcat.toml")),
+    ("modelscope", include_str!("../vendors/modelscope.toml")),
+    ("openai", include_str!("../vendors/openai.toml")),
+    ("opencode-go", include_str!("../vendors/opencode-go.toml")),
+];
+
+/// The vendors of this repository, for a program that brings them along.
+pub fn built_in_vendors() -> Result<BTreeMap<String, Vendor>> {
+    let mut out = BTreeMap::new();
+    for (name, text) in BUILT_IN {
+        let file = format!("the built-in {name}.toml");
+        let vendor = read_vendor(name, Path::new(&file), text, false)?;
+        out.insert((*name).to_owned(), vendor);
+    }
+    Ok(out)
+}
+
 /// Load every vendor declaration in `dir`, keyed by file stem, validating each before insert.
 pub fn load_vendors(dir: &Path) -> Result<BTreeMap<String, Vendor>> {
     load(dir, false)
@@ -517,16 +541,21 @@ fn load(dir: &Path, strict: bool) -> Result<BTreeMap<String, Vendor>> {
         let name = path
             .file_stem()
             .and_then(|s| s.to_str())
-            .context("vendor file stem")?
-            .to_owned();
+            .context("vendor file stem")?;
         let text = std::fs::read_to_string(&path)?;
-        let mut v: Vendor = crate::read::parse(&text)
-            .with_context(|| format!("parse {}", path.display()))?
-            .accept(&path, strict)
-            .map_err(anyhow::Error::msg)?;
-        v.name = name.clone();
-        v.validate()?;
-        out.insert(name, v);
+        let vendor = read_vendor(name, &path, &text, strict)?;
+        out.insert(name.to_owned(), vendor);
     }
     Ok(out)
+}
+
+/// One declaration. `file` is what a complaint calls it.
+fn read_vendor(name: &str, file: &Path, text: &str, strict: bool) -> Result<Vendor> {
+    let mut vendor: Vendor = crate::read::parse(text)
+        .with_context(|| format!("parse {}", file.display()))?
+        .accept(file, strict)
+        .map_err(anyhow::Error::msg)?;
+    vendor.name = name.to_owned();
+    vendor.validate()?;
+    Ok(vendor)
 }

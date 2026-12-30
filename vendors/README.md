@@ -10,7 +10,8 @@ One TOML file per vendor. The file stem is the vendor name (the key returned by
 - `[[models]]`: the models the vendor serves (maker, context size, supported access
   methods, pricing, floors).
 
-These files are data consumed by `caiv::load_vendors`.
+A file is compiled in once it is named in `BUILT_IN` (`src/vendor.rs`); a test says so when one
+is missing there.
 
 ## Dates and sources
 

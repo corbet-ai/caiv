@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use caiv::{
-    AccessPath, InputKind, MeterKind, Model, Vendor, expand_argv_model_and_file, load_vendors,
-    load_vendors_strict,
+    AccessPath, InputKind, MeterKind, Model, Vendor, built_in_vendors, expand_argv_model_and_file,
+    load_vendors, load_vendors_strict,
 };
 
 fn minimal_vendor(title: &str) -> String {
@@ -216,6 +216,14 @@ fn the_forms_of_output_are_known() {
 /// A harness card (`caih`) declares each launch. A second copy here is what readers are shown and
 /// what never runs: each one had drifted from its card. The two that still stand have no launch
 /// in the card of `claude`.
+#[test]
+fn the_built_in_vendors_are_those_of_the_repository() {
+    let dir = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors"));
+    let files = load_vendors_strict(dir).expect("shipped vendors");
+    let built_in = built_in_vendors().expect("built-in vendors");
+    assert_eq!(format!("{built_in:?}"), format!("{files:?}"));
+}
+
 #[test]
 fn a_launch_is_declared_by_the_harness_card_alone() {
     let shipped = load_vendors(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/vendors")))
