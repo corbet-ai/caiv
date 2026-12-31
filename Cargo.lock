@@ -80,8 +80,8 @@ dependencies = [
 
 [[package]]
 name = "caio"
-version = "0.3.0"
-source = "git+https://git.corbet.ch/corbet-ai/caio.git?rev=260cda9a4824c63501774a145c0b4995da70433b#260cda9a4824c63501774a145c0b4995da70433b"
+version = "0.3.1"
+source = "git+https://git.corbet.ch/corbet-ai/caio.git?rev=099e86091f5f596f693ecf6e1ba5bd2600f09999#099e86091f5f596f693ecf6e1ba5bd2600f09999"
 dependencies = [
  "anyhow",
  "caih",
