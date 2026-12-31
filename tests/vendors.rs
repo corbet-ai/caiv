@@ -21,7 +21,7 @@ fn write_vendors(dir: &Path, files: &[(&str, String)]) {
 }
 
 #[test]
-fn loads_nine_vendors_keyed_by_stem() {
+fn loads_every_vendor_keyed_by_stem() {
     let dir = tempfile::tempdir().expect("tempdir");
     let stems = [
         "anthropic",

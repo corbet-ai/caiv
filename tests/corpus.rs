@@ -18,6 +18,7 @@ fn loads_real_vendor_corpus() {
     let expected: BTreeSet<String> = [
         "anthropic",
         "freellmapi",
+        "gemini-api",
         "google-pilot",
         "google",
         "local",
@@ -29,15 +30,12 @@ fn loads_real_vendor_corpus() {
     .into_iter()
     .map(str::to_owned)
     .collect();
-    assert_eq!(
-        names, expected,
-        "vendor set must match the nine bundled files"
-    );
+    assert_eq!(names, expected, "vendor set must match the bundled files");
 
     let total_access: usize = vendors.values().map(|v| v.access.len()).sum();
     let total_models: usize = vendors.values().map(|v| v.models.len()).sum();
-    assert_eq!(total_access, 17, "total access count");
-    assert_eq!(total_models, 48, "total model count");
+    assert_eq!(total_access, 18, "total access count");
+    assert_eq!(total_models, 50, "total model count");
 
     // Per-vendor spot checks that catch silent truncation.
     let anthropic = vendors.get("anthropic").expect("anthropic present");

@@ -1,0 +1,40 @@
+title = "Gemini API, free part"
+as_of = "2026-12-31"
+source = "https://aistudio.google.com/docs/pricing"
+notes = """
+The interface for programs of Google's models, with a key of a project that has no payment method: what is free there is
+free, and everything else is refused. What the subscription pays for goes through `agy` (vendor `google`). Only the speech
+models stand here. In Switzerland, the EEA and the UK the terms of paid use hold for free use too, so nothing that is sent
+is used to improve Google's products; products that other people use need the paid part there."""
+
+[[access]]
+id = "caig-order"
+lanes = 2
+retry_after_secs = 3600
+harness = "caig-order"
+path = "g"
+tools = true
+source = "tried by hand"
+note = """
+A text is spoken by the card launch of this name, and the sound comes back as a file. Ten calls a day and three a minute for
+each model; a call may hold a whole text. A refusal says when the next day begins (midnight in California), and the model
+rests until then."""
+
+# No `context_tokens`: the 8192 of these two are a text to speak and no room for a harness, and what fits into one sound is
+# less still. The sheets in caip (`data/prompt`) say how long a text may be.
+
+[[models]]
+id = "gemini-3.8-flash-tts"
+label = "Gemini 3.8 Flash TTS"
+maker = "google"
+listed_as = "google/gemini-3.8-flash-tts"
+access = ["caig-order"]
+source = "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts"
+
+[[models]]
+id = "gemini-3.8-flash-lite-tts"
+label = "Gemini 3.8 Flash-Lite TTS"
+maker = "google"
+listed_as = "google/gemini-3.8-flash-lite-tts"
+access = ["caig-order"]
+source = "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts"

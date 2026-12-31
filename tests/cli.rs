@@ -24,12 +24,13 @@ fn shipped() -> &'static Path {
 
 #[test]
 fn the_shipped_vendors_check_and_list() {
+    let all = caiv::built_in_vendors().expect("vendors").len();
     let out = caiv(&["check", "--json"], shipped());
     assert!(out.status.success());
     let report = json(&out);
     assert_eq!(
         (&report["ok"], &report["vendors"], &report["errors"]),
-        (&true.into(), &9.into(), &serde_json::json!([]))
+        (&true.into(), &all.into(), &serde_json::json!([]))
     );
     // Nothing shipped is dated yet, and that is no error.
     assert!(!report["notices"].as_array().expect("notices").is_empty());
@@ -41,7 +42,7 @@ fn the_shipped_vendors_check_and_list() {
         .iter()
         .map(|v| v["name"].as_str().expect("name"))
         .collect();
-    assert_eq!(names.len(), 9);
+    assert_eq!(names.len(), all);
     assert!(names.contains(&"google"));
 }
 

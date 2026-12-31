@@ -501,6 +501,7 @@ impl Vendor {
 const BUILT_IN: &[(&str, &str)] = &[
     ("anthropic", include_str!("../vendors/anthropic.toml")),
     ("freellmapi", include_str!("../vendors/freellmapi.toml")),
+    ("gemini-api", include_str!("../vendors/gemini-api.toml")),
     ("google", include_str!("../vendors/google.toml")),
     ("google-pilot", include_str!("../vendors/google-pilot.toml")),
     ("local", include_str!("../vendors/local.toml")),
