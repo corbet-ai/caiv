@@ -1,6 +1,6 @@
 [package]
 name = "caiv"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
 repository = "https://git.corbet.ch/corbet-ai/caiv.git"
@@ -23,7 +23,7 @@ required-features = ["cli"]
 
 [dependencies]
 anyhow = "1"
-caio = { version = "0.3.1", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "099e86091f5f596f693ecf6e1ba5bd2600f09999" }
+caio = { version = "0.3.1", git = "https://git.corbet.ch/corbet-ai/caio.git", rev = "9f146c3015a3225581ce234dc4e79ebebade4eb5" }
 clap = { version = "4.6.10", features = ["derive"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_ignored = "0.1.14"

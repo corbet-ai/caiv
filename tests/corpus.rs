@@ -36,8 +36,8 @@ fn loads_real_vendor_corpus() {
 
     let total_access: usize = vendors.values().map(|v| v.access.len()).sum();
     let total_models: usize = vendors.values().map(|v| v.models.len()).sum();
-    assert_eq!(total_access, 16, "total access count");
-    assert_eq!(total_models, 47, "total model count");
+    assert_eq!(total_access, 17, "total access count");
+    assert_eq!(total_models, 48, "total model count");
 
     // Per-vendor spot checks that catch silent truncation.
     let anthropic = vendors.get("anthropic").expect("anthropic present");
@@ -82,14 +82,14 @@ fn loads_real_vendor_corpus() {
         }
     }
 
-    // A server of one's own is asked directly only: its models are given no tools.
+    // On a machine of one's own models are asked directly only: they are given no tools.
     let local = vendors.get("local").expect("local present");
     let ways: Vec<(&str, bool)> = local
         .access
         .iter()
         .map(|a| (a.id.as_str(), a.tools))
         .collect();
-    assert_eq!(ways, [("claude-local-ask", false)]);
+    assert_eq!(ways, [("claude-local-ask", false), ("cstt-order", false)]);
 
     // Every model access reference resolves (also enforced by validate(), asserted here
     // explicitly against the real loaded corpus).
@@ -117,7 +117,12 @@ fn every_model_has_its_public_name_but_for_the_routers() {
         .filter(|model| model.listed_as.is_none() && !model.is_routed_maker())
         .map(|model| model.id.as_str())
         .collect();
-    // Google hands these two on to models of its choice; no list has them.
-    let expected = ["gemini-pro-orchestrator", "gemini-pro-orchestrator-neon"];
+    // No public list has these: Cohere's speech model (looked up on 2026-12-31), and the two that
+    // Google hands on to models of its choice.
+    let expected = [
+        "cohere-transcribe-2.0-q8",
+        "gemini-pro-orchestrator",
+        "gemini-pro-orchestrator-neon",
+    ];
     assert_eq!(nameless, BTreeSet::from(expected));
 }
